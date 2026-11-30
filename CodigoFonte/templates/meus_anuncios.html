@@ -1,30 +1,38 @@
 {% extends 'base.html' %}
 
+{% block title %}Meus anúncios{% endblock %}
+
 {% block content %}
 <div class="pagina-meus-anuncios">
     <div class="topo-meus-anuncios">
         <h1>Meus anúncios</h1>
-        <!-- TODO (Samuel): Adicionar link/botão "Voltar" apontando para /catalogo -->
+        <a href="/catalogo" class="btn-voltar">Voltar</a>
     </div>
 
-    <!-- TODO (Samuel): Criar aqui a listagem de gerenciamento dos anúncios.
-         Requisitos para integrar com o app.py:
-         
-         1. Percorrer a lista 'produtos' usando Jinja2 ({% for produto in produtos %}).
-         2. Exibir o nome ({{ produto.nome }}) e o preço ({{ produto.preco }}) de cada item.
-         
-         3. Formulário de Alterar Status:
-            - Tag <form> enviando para action="/alterar-status/{{ produto.id }}" com method="POST".
-            - Criar um <select name="status"> com as opções: "Disponível", "Reservado" e "Vendido".
-            - Dica: Use onchange="this.form.submit()" no select para atualizar automaticamente.
+    <div class="lista-meus-anuncios">
+        {% for produto in produtos %}
+        <div class="card-meu-anuncio">
+            <h3>{{ produto.nome }}</h3>
+            <p class="preco">R$ {{ produto.preco }}</p>
 
-         4. Formulário de Remover Anúncio:
-            - Tag <form> enviando para action="/remover-anuncio/{{ produto.id }}" com method="POST".
-            - Criar um botão type="submit" para remover o item.
+            <div class="acoes-anuncio">
+                <form action="/alterar-status/{{ produto.id }}" method="POST">
+                    <select name="status" aria-label="Status do anúncio" onchange="this.form.submit()">
+                        {% for opcao in ['Disponível', 'Reservado', 'Vendido'] %}
+                        <option value="{{ opcao }}" {% if produto.status == opcao %}selected{% endif %}>{{ opcao }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
 
-         5. Caso a lista esteja vazia ({% else %}), exibir a mensagem: "Você ainda não possui anúncios cadastrados".
-    -->
-
+                <form action="/remover-anuncio/{{ produto.id }}" method="POST" onsubmit="return confirm('Remover este anúncio?')">
+                    <button type="submit" class="btn-remover">Remover</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p class="sem-anuncios">Você ainda não possui anúncios cadastrados</p>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}
 
