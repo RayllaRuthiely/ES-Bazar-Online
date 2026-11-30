@@ -1,20 +1,50 @@
 /* =========================================
    ESTILOS GLOBAIS (Base do Projeto)
    ========================================= */
+
+:root {
+    --preto: #000000;
+    --branco: #ffffff;
+    --cinza-borda: #999999;
+    --cinza-fundo: #f8f8f6;
+    --cinza-texto: #666666;
+    --verde: #2e7d32;
+    --verde-claro: #c8e6c9;
+    --amarelo: #8a5a00;
+    --amarelo-claro: #ffe9b3;
+}
+
+
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: Impact, 'Arial Black', sans-serif;
 }
 
 body {
     background-color: #ffffff;
     color: #000000;
+    font-family: Inter, Arial, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding-top: 30px;
+}
+
+h1, h2, h3 {
+    font-family: Anton, Impact, 'Arial Black', sans-serif;
+    font-weight: normal;
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+main {
+    width: 100%;
+    max-width: 560px;
+    padding: 0 16px 40px;
 }
 
 form {
@@ -27,8 +57,9 @@ input, select, textarea {
     font-family: Arial, sans-serif;
     padding: 16px;
     font-size: 1rem;
-    border: 1px solid #cccccc;
+    border: 1px solid var(--cinza-borda);
     border-radius: 6px;
+    background-color: var(--branco);
     outline: none;
 }
 
@@ -46,16 +77,37 @@ button {
     margin-top: 10px;
 }
 
-.btn-preto {
-    background-color: #000000;
-    color: #ffffff;
-    border: 1px solid #000000;
+.btn-preto, .btn-branco, .btn-voltar {
+    display: block;
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    font-size: 1rem;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 6px;
+    cursor: pointer;
 }
 
-.btn-branco {
-    background-color: #ffffff;
-    color: #000000;
-    border: 1px solid #000000;
+.btn-preto {
+    background-color: var(--preto);
+    color: var(--branco);
+    border: 1px solid var(--preto);
+}
+
+.btn-branco, .btn-voltar {
+    background-color: var(--branco);
+    color: var(--preto);
+    border: 1px solid var(--cinza-borda);
+}
+
+.btn-preto:hover {
+    background-color: #333333;
+}
+
+.btn-branco:hover, .btn-voltar:hover {
+    background-color: var(--cinza-fundo);
+    border-color: var(--preto);
 }
 
 .alerta, .alertas {
@@ -76,26 +128,343 @@ button {
     color: #006600;
 }
 
+/* Menu superior (base.html) */
+header nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 0 16px 20px;
+}
+
+header nav a {
+    color: var(--preto);
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-decoration: none;
+}
+
+header nav a:hover {
+    text-decoration: underline;
+}
+
+/* Etiqueta de status (catálogo, detalhe, sucesso) */
+.status {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background-color: var(--verde-claro);
+    color: var(--verde);
+}
+
+.status-reservado {
+    background-color: var(--amarelo-claro);
+    color: var(--amarelo);
+}
+
+.status-vendido {
+    background-color: #e0e0e0;
+    color: var(--cinza-texto);
+}
+
+/* Espaço para foto (card, detalhe, sucesso) */
+.foto {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--cinza-fundo);
+    border: 1px dashed var(--cinza-borda);
+    border-radius: 8px;
+    color: var(--cinza-texto);
+    font-size: 0.8rem;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* =========================================
-   TAREFA DO SAMUEL: Estilizar as telas abaixo
+   1. LOGIN E CADASTRO (cadastro.html / login.html)
    ========================================= */
+/* Essas duas telas não usam o base.html: para estilizar,
+   adicionar o <link> do style.css no <head> delas */
+.colunas-acesso {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+}
 
-/* --- 1. TELA DE LOGIN E CADASTRO (cadastro.html) --- */
-/* TODO (Samuel): Criar classes para layout em colunas e títulos */
+.colunas-acesso > * {
+    flex: 1 1 280px;
+}
 
+.titulo-acesso {
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+}
 
-/* --- 2. TELA DO CATÁLOGO (index.html) --- */
-/* TODO (Samuel): Estilizar barra de busca, filtros e cards de produtos */
+/* =========================================
+   2. CATÁLOGO (index.html)
+   ========================================= */
+.topo-catalogo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
 
+.topo-catalogo h1 {
+    margin-bottom: 0;
+}
 
-/* --- 3. DETALHES DO PRODUTO (produto.html) --- */
-/* TODO (Samuel): Estilizar botão voltar, caixa de foto grande e descrição */
+.topo-catalogo a {
+    padding: 10px 18px;
+    border: 1px solid var(--preto);
+    border-radius: 6px;
+    color: var(--preto);
+    font-weight: bold;
+    text-decoration: none;
+}
 
+.barra-busca {
+    width: 100%;
+}
 
-/* --- 4. CRIAR ANÚNCIO E SUCESSO (anuncios.html / sucesso_anuncio.html) --- */
-/* TODO (Samuel): Estilizar formulário de cadastro de produto e card de confirmação */
+.filtros-catalogo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
 
+.filtros-catalogo > * {
+    flex: 1 1 100%;
+}
 
-/* --- 5. MEUS ANÚNCIOS (meus_anuncios.html) --- */
-/* TODO (Samuel): Estilizar lista de gerenciamento, select de status e botão remover */
+.filtros-catalogo select {
+    flex: 1 1 45%;
+}
 
+.lista-produtos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-produto {
+    display: flex;
+    gap: 14px;
+    padding: 10px;
+    background-color: var(--branco);
+    border: 1px solid var(--cinza-borda);
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.card-produto .foto {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+}
+
+.card-produto h3 {
+    font-family: Inter, Arial, sans-serif;
+    font-size: 0.95rem;
+    font-weight: bold;
+}
+
+.card-produto p {
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin: 2px 0 6px;
+}
+
+/* =========================================
+   3. DETALHES DO PRODUTO (produto.html)
+   ========================================= */
+.topo-voltar {
+    margin-bottom: 16px;
+}
+
+.topo-voltar .btn-voltar {
+    display: inline-block;
+    padding: 10px 24px;
+}
+
+.pagina-detalhe .foto {
+    width: 100%;
+    height: 220px;
+    margin-bottom: 20px;
+}
+
+.pagina-detalhe p {
+    margin-bottom: 8px;
+}
+
+.pagina-detalhe form {
+    margin-top: 20px;
+}
+
+/* =========================================
+   4. CRIAR ANÚNCIO E SUCESSO (anuncios.html / sucesso_anuncio.html)
+   ========================================= */
+.pagina-novo-anuncio .foto {
+    height: 160px;
+}
+
+.botoes-formulario {
+    display: flex;
+    gap: 12px;
+}
+
+.botoes-formulario > * {
+    flex: 1;
+}
+
+.pagina-sucesso {
+    text-align: center;
+}
+
+.icone-sucesso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #76b900;
+    color: var(--branco);
+    font-size: 2.5rem;
+}
+
+.card-resumo {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    margin: 20px 0;
+    text-align: left;
+    border: 1px solid var(--cinza-borda);
+    border-radius: 8px;
+}
+
+.card-resumo .foto {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+}
+
+.botoes-sucesso {
+    display: flex;
+    gap: 12px;
+}
+
+.botoes-sucesso > * {
+    flex: 1;
+}
+
+/* =========================================
+   5. MEUS ANÚNCIOS (meus_anuncios.html)
+   ========================================= */
+.topo-meus-anuncios {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.topo-meus-anuncios h1 {
+    margin-bottom: 0;
+}
+
+.topo-meus-anuncios .btn-voltar {
+    padding: 10px 24px;
+}
+
+.lista-meus-anuncios {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.card-meu-anuncio {
+    padding: 16px;
+    background-color: var(--branco);
+    border: 1px solid var(--cinza-borda);
+    border-radius: 8px;
+}
+
+.card-meu-anuncio h3 {
+    font-family: Inter, Arial, sans-serif;
+    font-size: 1.05rem;
+    font-weight: bold;
+}
+
+.card-meu-anuncio .preco {
+    margin: 4px 0 14px;
+    color: var(--cinza-texto);
+}
+
+.acoes-anuncio {
+    display: flex;
+    gap: 12px;
+}
+
+.acoes-anuncio form {
+    flex: 1;
+}
+
+.acoes-anuncio select, .acoes-anuncio button {
+    width: 100%;
+    margin-top: 0;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+}
+
+.btn-remover {
+    background-color: var(--branco);
+    color: var(--cinza-texto);
+    border: 1px solid var(--cinza-borda);
+}
+
+.btn-remover:hover {
+    background-color: #ffe6e6;
+    border-color: #cc0000;
+    color: #cc0000;
+}
+
+.sem-anuncios {
+    padding: 30px 16px;
+    text-align: center;
+    color: var(--cinza-texto);
+    border: 1px dashed var(--cinza-borda);
+    border-radius: 8px;
+}
+
+/* =========================================
+   TELAS PEQUENAS
+   ========================================= */
+@media (max-width: 480px) {
+    .acoes-anuncio {
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   TELAS GRANDES
+   ========================================= */
+@media (min-width: 768px) {
+    main {
+        max-width: 640px;
+    }
+}
