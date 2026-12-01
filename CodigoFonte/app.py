@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, redirect, url_for
 from routes.anuncio import anuncio
 from routes.busca import busca
 from routes.cadastro import cadastro
@@ -23,7 +23,7 @@ app.register_blueprint(contato)
 
 @app.route("/")
 def inicio():
-    return render_template("acesso.html")
+    return redirect(url_for("cadastro.pagina_cadastro"))
 
 
 if __name__ == "__main__":

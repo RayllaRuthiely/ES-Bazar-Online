@@ -22,6 +22,7 @@ TAMANHO_MAXIMO_DESCRICAO = 100
 EXTENSOES_PERMITIDAS = {"jpg", "jpeg", "png", "webp"}
 STATUS_INICIAL = "Disponível"  # RN-02
 STATUS_PERMITIDOS = {"Disponível", "Reservado", "Vendido"}
+ID_USUARIO_TEMPORARIO = 1
 
 
 def validar_anuncio(
@@ -72,11 +73,6 @@ def buscar_categorias():
 
 @anuncio.route("/novo-anuncio", methods=["GET", "POST"])
 def novo_anuncio():
-    id_usuario = session.get("id_usuario")
-    if not id_usuario:
-        flash("Faça login para publicar um anúncio.")
-        return redirect(url_for("login.pagina_login"))
-
     categorias = buscar_categorias()
 
     if request.method == "GET":
@@ -103,6 +99,7 @@ def novo_anuncio():
         ), 422
 
     preco = float(preco_texto.replace(",", "."))
+    id_usuario = session.get("id_usuario", ID_USUARIO_TEMPORARIO)
 
     # Salva a foto com um nome único em static/uploads
     extensao = nome_foto.rsplit(".", 1)[-1].lower()
