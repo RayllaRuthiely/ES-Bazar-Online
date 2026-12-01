@@ -1,50 +1,70 @@
 {% extends 'base.html' %}
 
+{% block title %}Novo Anúncio - Bazar Online{% endblock %}
+
 {% block content %}
 <div class="pagina-novo-anuncio">
     <h1 class="titulo-novo-anuncio">Novo Anúncio</h1>
 
     {% if erros %}
-        <div class="alerta erro">
+        <div class="alerta erro-prototipo">
             {% for erro in erros %}
                 <p>{{ erro }}</p>
             {% endfor %}
         </div>
     {% endif %}
 
-    <!-- enctype é obrigatório para a foto chegar ao servidor -->
+    {% set form_dados = dados | default({}) %}
+
     <form class="form-anuncio" action="/novo-anuncio" method="POST" enctype="multipart/form-data">
+        <label for="foto" class="caixa-upload-foto" id="label-foto">
+            <span id="texto-upload">Adicionar fotos</span>
+            <img id="preview-foto" src="" alt="Prévia da foto" style="display: none;">
+        </label>
+        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp" required style="display: none;">
 
-        <label for="foto">Foto do produto *</label>
-        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp" required>
-
-        <label for="titulo">Título *</label>
         <input type="text" id="titulo" name="titulo" maxlength="50" required
-               value="{{ dados.get('titulo', '') }}" placeholder="Ex.: Tênis de corrida nº 40">
+               value="{{ form_dados.get('titulo', '') }}" placeholder="Título">
 
-        <label for="descricao">Descrição</label>
-        <textarea id="descricao" name="descricao" maxlength="100" rows="3"
-                  placeholder="Estado de conservação, tamanho, detalhes">{{ dados.get('descricao', '') }}</textarea>
+        <input type="text" id="descricao" name="descricao" maxlength="100"
+               value="{{ form_dados.get('descricao', '') }}" placeholder="Descrição">
 
-        <label for="preco">Preço (R$) *</label>
         <input type="number" id="preco" name="preco" min="0.01" step="0.01" required
-               value="{{ dados.get('preco', '') }}" placeholder="0,00">
+               value="{{ form_dados.get('preco', '') }}" placeholder="Preço">
 
-        <label for="categoria">Categoria *</label>
         <select id="categoria" name="categoria" required>
-            <option value="">Selecione uma categoria</option>
+            <option value="">Categoria</option>
             {% for categoria in categorias %}
                 <option value="{{ categoria.ID_CATEGORIA }}"
-                    {% if dados.get('categoria') == categoria.ID_CATEGORIA|string %}selected{% endif %}>
+                    {% if form_dados.get('categoria') == categoria.ID_CATEGORIA|string %}selected{% endif %}>
                     {{ categoria.NOME_CATEGORIA }}
                 </option>
             {% endfor %}
         </select>
 
-        <div class="acoes-anuncio">
-            <a href="/catalogo" class="btn-branco botao-link">Cancelar</a>
+        <div class="acoes-duplas">
+            <a href="/catalogo" class="btn-branco">Cancelar</a>
             <button type="submit" class="btn-preto">Publicar</button>
         </div>
     </form>
 </div>
+
+<script>
+    const inputFoto = document.getElementById('foto');
+    const previewFoto = document.getElementById('preview-foto');
+    const textoUpload = document.getElementById('texto-upload');
+
+    inputFoto.addEventListener('change', function () {
+        const arquivo = this.files[0];
+        if (arquivo) {
+            const leitor = new FileReader();
+            leitor.onload = function (e) {
+                previewFoto.src = e.target.result;
+                previewFoto.style.display = 'block';
+                textoUpload.style.display = 'none';
+            };
+            leitor.readAsDataURL(arquivo);
+        }
+    });
+</script>
 {% endblock %}

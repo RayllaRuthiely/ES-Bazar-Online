@@ -7,9 +7,8 @@ login = Blueprint("login", __name__)
 
 @login.route("/login", methods=["GET", "POST"])
 def pagina_login():
-
     if request.method == "GET":
-        return render_template("login.html")
+        return render_template("acesso.html")
 
     email = request.form["email"]
     senha = request.form["senha"]
@@ -28,7 +27,7 @@ def pagina_login():
         usuario = cursor.fetchone()
 
         if usuario is None:
-            return render_template("login.html", mensagem="Email não encontrado.")
+            return render_template("acesso.html", mensagem="Email não encontrado.")
 
         senha_armazenada = usuario["SENHA_USUARIO"]
 
@@ -41,11 +40,11 @@ def pagina_login():
             return redirect(url_for("anuncio.novo_anuncio"))
 
         else:
-            return render_template("login.html", mensagem="Senha incorreta.")
+            return render_template("acesso.html", mensagem="Senha incorreta.")
 
     except Exception as erro:
         print("Erro ao realizar login:", erro)
-        return render_template("login.html", mensagem="Erro ao realizar login.")
+        return render_template("acesso.html", mensagem="Erro ao realizar login.")
 
     finally:
         cursor.close()

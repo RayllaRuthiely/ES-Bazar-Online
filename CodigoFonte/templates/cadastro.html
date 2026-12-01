@@ -1,56 +1,41 @@
-
 <!DOCTYPE html>
-<html lang="pt-br"> 
-
-
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Cadastro de Usuário</title>		
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Usuário</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
-
-
 <body>
+    <main class="colunas-acesso">
+        <div>
+            <h1 class="titulo-acesso">Cadastro de Usuário</h1>
 
-    <h1>Cadastro de Usuário</h1> 
+            {% if mensagem %}
+                <div class="alerta">
+                    <p>{{ mensagem }}</p>
+                </div>
+            {% endif %}
 
-<form action="/cadastro" method="POST">	
+            <form action="/cadastro" method="POST">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome" required>
 
-        <label>Nome:</label>				
-        <input type="text" name="nome" required>	
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" required>
 
-        <br><br>					
+                <label for="senha">Senha:</label>
+                <input type="password" id="senha" name="senha" required>
 
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
+                <label for="telefone">Telefone:</label>
+                <input type="text" id="telefone" name="telefone" required>
 
-        <br><br>
+                <button type="submit" class="btn-preto">Cadastrar</button>
+            </form>
 
-        <label>Senha:</label>
-        <input type="password" name="senha" required>
-
-        <br><br>
-
-        <label>Telefone:</label>
-        <input type="text" name="telefone" required>
-
-        <br><br>
-
-        <button type="submit">Cadastrar</button>      
-    </form>
-
-    {% if mensagem %}
-        <p>{{ mensagem }}</p>
-    {% endif %}
-
-    <br>
-
-   <br>
-
-<a href="{{ url_for('login.pagina_login') }}">
-    <button type="button">Já possuo uma conta</button>
-</a>
-
+            <a href="{{ url_for('login.pagina_login') }}" class="btn-branco">Já possuo uma conta</a>
+        </div>
+    </main>
 </body>
-
 </html>
+

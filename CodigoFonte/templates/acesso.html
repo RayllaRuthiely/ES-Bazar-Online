@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bazar Online - Acesso</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="tela-inicial">
+        <h1 class="titulo-principal">Bazar Online</h1>
+
+        {% if mensagem %}
+            <div class="alerta">
+                <p>{{ mensagem }}</p>
+            </div>
+        {% endif %}
+
+        <div class="colunas-acesso">
+            <!-- Coluna da Esquerda: Login -->
+            <div>
+                <h2 class="titulo-acesso titulo-cinza">Entrar</h2>
+                <form action="/login" method="POST">
+                    <input type="email" name="email" placeholder="E-mail" required>
+                    <input type="password" name="senha" placeholder="Senha" required>
+                    <button type="submit" class="btn-preto">Entrar</button>
+                </form>
+            </div>
+
+            <!-- Coluna da Direita: Cadastro -->
+            <div>
+                <h2 class="titulo-acesso titulo-cinza">Criar conta</h2>
+                <form action="/cadastro" method="POST">
+                    <input type="text" name="nome" placeholder="Nome" required>
+                    <input type="email" name="email" placeholder="E-mail" required>
+                    <input type="password" name="senha" placeholder="Senha" required>
+                    <input type="text" name="telefone" placeholder="Contato (opcional)">
+                    <button type="submit" class="btn-branco">Cadastrar</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

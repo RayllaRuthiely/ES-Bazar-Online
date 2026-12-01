@@ -7,17 +7,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <!-- Menu padrão para todas as páginas internas -->
     <header>
         <nav>
-            <a href="#">Catálogo</a>
-            <a href="#">Anunciar Produto</a>
-            <a href="#">Meus Anúncios</a>
+            <a href="/catalogo">Catálogo</a>
+            <a href="/novo-anuncio">Anunciar Produto</a>
+            <a href="/meus-anuncios">Meus Anúncios</a>
             <a href="{{ url_for('inicio') }}">Sair</a>
         </nav>
     </header>
 
-    <!-- Área global para mensagens flash() do Flask -->
     <main>
         {% with messages = get_flashed_messages() %}
             {% if messages %}
@@ -29,9 +27,9 @@
             {% endif %}
         {% endwith %}
 
-        <!-- Conteúdo específico que cada membro vai criar -->
         {% block content %}{% endblock %}
     </main>
 </body>
 </html>
+
 
