@@ -12,14 +12,17 @@
     <div class="lista-meus-anuncios">
         {% for produto in produtos %}
             <div class="card-meu-anuncio">
-                <h3>{{ produto.nome }}</h3>
-                <p class="preco">R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+                <p class="titulo-preco-anuncio">
+                    {{ produto.nome }} &bull; R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}
+                </p>
 
                 <div class="acoes-anuncio">
                     <form action="/alterar-status/{{ produto.id }}" method="POST">
                         <select name="status" aria-label="Status do anúncio" onchange="this.form.submit()">
                             {% for opcao in ['Disponível', 'Reservado', 'Vendido'] %}
-                                <option value="{{ opcao }}" {% if produto.status == opcao %}selected{% endif %}>{{ opcao }}</option>
+                                <option value="{{ opcao }}" {% if produto.status == opcao %}selected{% endif %}>
+                                    Status: {{ opcao }}
+                                </option>
                             {% endfor %}
                         </select>
                     </form>
