@@ -1,7 +1,6 @@
 import os
 
 from flask import Flask, render_template
-
 from routes.anuncio import anuncio
 from routes.busca import busca
 from routes.cadastro import cadastro
