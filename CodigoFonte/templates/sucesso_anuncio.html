@@ -1,25 +1,32 @@
 {% extends 'base.html' %}
 
+{% block title %}Anúncio Publicado - Bazar Online{% endblock %}
+
 {% block content %}
 <div class="pagina-sucesso">
     <div class="icone-sucesso" aria-hidden="true">✔</div>
     <h1 class="titulo-sucesso">Anúncio publicado com sucesso</h1>
 
     <div class="card-resumo">
-        {% if produto.foto %}
-            <img class="foto-resumo" src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
-        {% else %}
-            <div class="foto-resumo sem-foto">Sem foto</div>
-        {% endif %}
+        <div class="foto">
+            {% if produto.foto %}
+                <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
+            {% else %}
+                <span>Sem foto</span>
+            {% endif %}
+        </div>
 
         <h2 class="nome-resumo">{{ produto.nome }}</h2>
-        <p class="preco-resumo">R$ {{ "%.2f"|format(produto.preco)|replace(".", ",") }}</p>
-        <p class="status-resumo">Status: {{ produto.status }}</p>
+        <p class="preco-resumo">R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+        <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
+            {{ produto.status }}
+        </span>
     </div>
 
     <div class="acoes-sucesso">
-        <a href="/meus-anuncios" class="btn-preto botao-link">Ver meus anúncios</a>
-        <a href="/catalogo" class="btn-branco botao-link">Voltar ao catálogo</a>
+        <a href="/meus-anuncios" class="btn-preto">Ver meus anúncios</a>
+        <a href="/catalogo" class="btn-branco">Voltar ao catálogo</a>
     </div>
 </div>
 {% endblock %}
+

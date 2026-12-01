@@ -3,7 +3,16 @@ import uuid
 from datetime import datetime
 
 from database.db import conectar_banco
-from flask import Blueprint, current_app, render_template, request, session
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 anuncio = Blueprint("anuncio", __name__)
 
@@ -12,10 +21,7 @@ TAMANHO_MAXIMO_TITULO = 50
 TAMANHO_MAXIMO_DESCRICAO = 100
 EXTENSOES_PERMITIDAS = {"jpg", "jpeg", "png", "webp"}
 STATUS_INICIAL = "Disponível"  # RN-02
-
-# TODO (João Guilherme): trocar pelo usuário da sessão quando o login (Alana)
-# estiver na main. Até lá, todo anúncio é publicado pelo usuário de id 1.
-ID_USUARIO_TEMPORARIO = 1
+STATUS_PERMITIDOS = {"Disponível", "Reservado", "Vendido"}
 
 
 def validar_anuncio(
@@ -66,6 +72,11 @@ def buscar_categorias():
 
 @anuncio.route("/novo-anuncio", methods=["GET", "POST"])
 def novo_anuncio():
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para publicar um anúncio.")
+        return redirect(url_for("login.pagina_login"))
+
     categorias = buscar_categorias()
 
     if request.method == "GET":
@@ -84,7 +95,6 @@ def novo_anuncio():
     )
 
     if erros:
-        # Volta para o formulário mantendo o que o usuário já preencheu
         return render_template(
             "anuncios.html",
             categorias=categorias,
@@ -93,7 +103,6 @@ def novo_anuncio():
         ), 422
 
     preco = float(preco_texto.replace(",", "."))
-    id_usuario = session.get("id_usuario", ID_USUARIO_TEMPORARIO)
 
     # Salva a foto com um nome único em static/uploads
     extensao = nome_foto.rsplit(".", 1)[-1].lower()
@@ -107,7 +116,6 @@ def novo_anuncio():
     conexao = conectar_banco()
     cursor = conexao.cursor()
     try:
-        # Anúncio e foto gravados na mesma transação (ARQUITETURA.md)
         cursor.execute(
             """
             INSERT INTO ANUNCIO
@@ -136,7 +144,7 @@ def novo_anuncio():
 
     except Exception as erro:
         conexao.rollback()
-        os.remove(caminho_foto)  # a foto não fica órfã se a gravação falhar
+        os.remove(caminho_foto)
         print("Erro ao publicar anúncio:", erro)
         return render_template(
             "anuncios.html",
@@ -157,3 +165,101 @@ def novo_anuncio():
         "foto": url_foto,
     }
     return render_template("sucesso_anuncio.html", produto=produto), 201
+
+
+@anuncio.route("/meus-anuncios", methods=["GET"])
+def meus_anuncios():
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para acessar seus anúncios.")
+        return redirect(url_for("login.pagina_login"))
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            """
+            SELECT
+                ID_ANUNCIO AS id,
+                TITULO_ANUNCIO AS nome,
+                PRECO_ANUNCIO AS preco,
+                STATUS_ANUNCIO AS status
+            FROM ANUNCIO
+            WHERE ID_USUARIO = %s AND ATIVO_ANUNCIO = 1
+            ORDER BY DATA_PUBLICACAO_ANUNCIO DESC
+            """,
+            (id_usuario,),
+        )
+        produtos = cursor.fetchall()
+        return render_template("meus_anuncios.html", produtos=produtos)
+    finally:
+        cursor.close()
+        conexao.close()
+
+
+@anuncio.route("/alterar-status/<int:id_anuncio>", methods=["POST"])
+def alterar_status(id_anuncio):
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para alterar o status do anúncio.")
+        return redirect(url_for("login.pagina_login"))
+
+    novo_status = request.form.get("status", "").strip()
+    if novo_status not in STATUS_PERMITIDOS:
+        flash("Status inválido.")
+        return redirect(url_for("anuncio.meus_anuncios"))
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            """
+            UPDATE ANUNCIO
+            SET STATUS_ANUNCIO = %s
+            WHERE ID_ANUNCIO = %s AND ID_USUARIO = %s AND ATIVO_ANUNCIO = 1
+            """,
+            (novo_status, id_anuncio, id_usuario),
+        )
+        conexao.commit()
+        flash("Status do anúncio atualizado!")
+    except Exception as erro:
+        conexao.rollback()
+        print("Erro ao alterar status:", erro)
+        flash("Não foi possível atualizar o status.")
+    finally:
+        cursor.close()
+        conexao.close()
+
+    return redirect(url_for("anuncio.meus_anuncios"))
+
+
+@anuncio.route("/remover-anuncio/<int:id_anuncio>", methods=["POST"])
+def remover_anuncio(id_anuncio):
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para remover um anúncio.")
+        return redirect(url_for("login.pagina_login"))
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+    try:
+        # Exclusão lógica respeitando a coluna ATIVO_ANUNCIO da tabela
+        cursor.execute(
+            """
+            UPDATE ANUNCIO
+            SET ATIVO_ANUNCIO = 0
+            WHERE ID_ANUNCIO = %s AND ID_USUARIO = %s
+            """,
+            (id_anuncio, id_usuario),
+        )
+        conexao.commit()
+        flash("Anúncio removido com sucesso!")
+    except Exception as erro:
+        conexao.rollback()
+        print("Erro ao remover anúncio:", erro)
+        flash("Não foi possível remover o anúncio.")
+    finally:
+        cursor.close()
+        conexao.close()
+
+    return redirect(url_for("anuncio.meus_anuncios"))

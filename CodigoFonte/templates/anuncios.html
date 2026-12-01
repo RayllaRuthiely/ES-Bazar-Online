@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% block title %}Novo Anúncio - Bazar Online{% endblock %}
+
 {% block content %}
 <div class="pagina-novo-anuncio">
     <h1 class="titulo-novo-anuncio">Novo Anúncio</h1>
@@ -12,37 +14,37 @@
         </div>
     {% endif %}
 
-    <!-- enctype é obrigatório para a foto chegar ao servidor -->
-    <form class="form-anuncio" action="/novo-anuncio" method="POST" enctype="multipart/form-data">
+    {% set form_dados = dados | default({}) %}
 
+    <form class="form-anuncio" action="/novo-anuncio" method="POST" enctype="multipart/form-data">
         <label for="foto">Foto do produto *</label>
         <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp" required>
 
         <label for="titulo">Título *</label>
         <input type="text" id="titulo" name="titulo" maxlength="50" required
-               value="{{ dados.get('titulo', '') }}" placeholder="Ex.: Tênis de corrida nº 40">
+               value="{{ form_dados.get('titulo', '') }}" placeholder="Ex.: Tênis de corrida nº 40">
 
         <label for="descricao">Descrição</label>
         <textarea id="descricao" name="descricao" maxlength="100" rows="3"
-                  placeholder="Estado de conservação, tamanho, detalhes">{{ dados.get('descricao', '') }}</textarea>
+                  placeholder="Estado de conservação, tamanho, detalhes">{{ form_dados.get('descricao', '') }}</textarea>
 
         <label for="preco">Preço (R$) *</label>
         <input type="number" id="preco" name="preco" min="0.01" step="0.01" required
-               value="{{ dados.get('preco', '') }}" placeholder="0,00">
+               value="{{ form_dados.get('preco', '') }}" placeholder="0,00">
 
         <label for="categoria">Categoria *</label>
         <select id="categoria" name="categoria" required>
             <option value="">Selecione uma categoria</option>
             {% for categoria in categorias %}
                 <option value="{{ categoria.ID_CATEGORIA }}"
-                    {% if dados.get('categoria') == categoria.ID_CATEGORIA|string %}selected{% endif %}>
+                    {% if form_dados.get('categoria') == categoria.ID_CATEGORIA|string %}selected{% endif %}>
                     {{ categoria.NOME_CATEGORIA }}
                 </option>
             {% endfor %}
         </select>
 
         <div class="acoes-anuncio">
-            <a href="/catalogo" class="btn-branco botao-link">Cancelar</a>
+            <a href="/catalogo" class="btn-branco">Cancelar</a>
             <button type="submit" class="btn-preto">Publicar</button>
         </div>
     </form>
