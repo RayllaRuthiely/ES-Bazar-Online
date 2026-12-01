@@ -1,4 +1,5 @@
 import os
+
 from flask import Flask, render_template
 
 from routes.anuncio import anuncio
