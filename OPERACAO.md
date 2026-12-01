@@ -208,14 +208,17 @@ deactivate
 
 ## 13. Implantação e operação em produção
 
-A implantação em produção deve seguir as decisões arquiteturais registradas em `ARQUITETURA.md`:
+A implantação segue as decisões arquiteturais registradas em `ARQUITETURA.md` e utiliza integração e entrega contínua (CI/CD):
 
-- A aplicação deve ser publicada a partir de uma versão identificada por tag.
-- A branch `main` deve ser encaminhada ao ambiente de homologação conforme o processo definido pela equipe.
-- As credenciais e configurações devem ser fornecidas por variáveis de ambiente no provedor, sem armazenar valores secretos no repositório.
-- A plataforma escolhida deve oferecer os serviços necessários à aplicação, ao banco relacional e ao armazenamento de arquivos.
+- **Integração Contínua (CI):** Executada via **GitHub Actions** a cada *Push* e *Pull Request*, validando estilo e formatação com **Ruff** (`ruff check .` e `ruff format --check .`) e executando a suíte de testes automatizados com **Pytest** (`pytest -v`).
+- **Entrega/Implantação Contínua (CD):** Realizada via **Render** (Web Service, Python 3, plano Free), conectado ao repositório `RayllaRuthiely/ES-Bazar-Online` e ao banco relacional MySQL hospedado na **Aiven** (`BAZAR_ONLINE`).
+- **URL do ambiente no ar:** `https://onrender.com`
+- **Diretório raiz (Root Directory):** `CodigoFonte`
+- **Comando de build:** `pip install -r requirements.txt && pip install gunicorn`
+- **Comando de inicialização (Start Command):** `gunicorn app:app`
+- **Variáveis de ambiente configuradas no painel do Render:** `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `SECRET_KEY` e `VERSAO` (sem exposição de segredos no repositório).
+- **Fluxo de publicação:** Alterações aprovadas via *Pull Request* na branch `main` disparam o *Auto-Deploy* no Render para homologação. Versões estáveis para produção devem ser identificadas por tag Git (ex.: `v1.0.0`).
 
-A plataforma e os comandos efetivos de implantação devem ser registrados nesta seção quando forem definidos pela equipe.
 
 ## 14. Cópia de segurança e restauração
 
@@ -276,20 +279,30 @@ O teste de restauração deve ser repetido periodicamente e sempre que houver mu
 
 ## 15. Homologação e monitoramento
 
-O ambiente de homologação deve ser utilizado para verificar uma versão antes de sua liberação em produção.
+O ambiente de homologação (`https://onrender.com`) é atualizado automaticamente a cada merge na branch `main` após aprovação nos checks de CI.
 
-Antes da publicação de uma versão:
+Antes da liberação oficial de uma versão:
 
-1. Integrar as alterações na branch `main`.
-2. Executar os testes automatizados.
-3. Implantar a versão no ambiente de homologação.
-4. Verificar as funcionalidades principais e a conexão com o banco.
+1. Integrar as alterações na branch `main` via *Pull Request* aprovado.
+2. Confirmar a execução com sucesso do *workflow* de CI no GitHub Actions (Ruff e Pytest).
+3. Aguardar o *Auto-Deploy* concluir com status **Live** no Render.
+4. Verificar as funcionalidades principais (cadastro, login, publicação e gerenciamento de anúncios) e a conexão com o banco Aiven.
 5. Realizar o teste de restauração quando previsto no plano de operação.
-6. Registrar os resultados e corrigir falhas encontradas.
-7. Após a aprovação, identificar a versão por uma tag e seguir o procedimento de publicação em produção.
+6. Registrar os resultados na Seção 16 e corrigir eventuais falhas encontradas.
+7. Após a aprovação, identificar a versão por uma tag (`git tag -a v1.0.0`) e seguir o procedimento de publicação em produção.
 
-A equipe deverá definir e documentar como será realizado o monitoramento da aplicação, quais eventos serão registrados, quem receberá alertas e quais condições exigem intervenção.
+**Monitoramento e alertas:**
+- **Logs da aplicação:** Acompanhados em tempo real pela aba **Logs** do painel do Render (`://render.com`), registrando inicialização do servidor Gunicorn, requisições HTTP e exceções de banco de dados.
+- **Alertas de implantação:** O Render notifica por e-mail o proprietário do serviço caso ocorra falha no *build* ou queda na inicialização (`Deploy failed`).
+- **Condições de intervenção:** Falha de deploy no Render, indisponibilidade de conexão com o host MySQL da Aiven ou erros HTTP 500 recorrentes nos logs exigem verificação imediata das variáveis de ambiente e *rollback* para o último deploy estável no painel do Render.
+
 
 ## 16. Histórico de execução
 
 Os resultados de implantação, homologação, backup, restauração e monitoramento devem ser registrados pela equipe, com data, responsável, versão do sistema e resultado. Não registrar senhas, tokens ou dados pessoais desnecessários nos logs.
+
+| Data | Responsável | Versão / Commit | Atividade | Resultado |
+|---|---|---|---|---|
+| 01/12/2026 | Samuel Felipe | `618c2ab` | Criação e publicação do manual de operação (`OPERACAO.md`) na branch `main` | Sucesso — Documento integrado ao repositório |
+| 01/12/2026 | Raylla Ruthiely | `618c2ab` / `bd8d583` | Configuração do Web Service no Render, integração com banco MySQL (Aiven) e ativação do CD (*Auto-Deploy* da branch `main`) | Sucesso — Serviço **Live** em `https://onrender.com` |
+
