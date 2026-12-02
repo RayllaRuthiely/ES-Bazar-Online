@@ -56,12 +56,12 @@ def pagina_catalogo():
             sql += " AND A.ID_CATEGORIA = %s"
             parametros.append(int(categoria_id))
 
-        if faixa_preco == "ate_30":
-            sql += " AND A.PRECO_ANUNCIO <= 30"
-        elif faixa_preco == "30_60":
-            sql += " AND A.PRECO_ANUNCIO > 30 AND A.PRECO_ANUNCIO <= 60"
-        elif faixa_preco == "acima_60":
-            sql += " AND A.PRECO_ANUNCIO > 60"
+        if faixa_preco == "ate_10":
+            sql += " AND A.PRECO_ANUNCIO <= 10"
+        elif faixa_preco == "10_25":
+            sql += " AND A.PRECO_ANUNCIO > 10 AND A.PRECO_ANUNCIO <= 25"
+        elif faixa_preco == "acima_25":
+            sql += " AND A.PRECO_ANUNCIO > 25"
 
         sql += " ORDER BY A.DATA_PUBLICACAO_ANUNCIO DESC"
         cursor.execute(sql, tuple(parametros))

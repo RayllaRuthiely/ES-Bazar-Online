@@ -23,10 +23,11 @@
 
         <select name="preco" onchange="this.form.submit()">
             <option value="">Faixa de preço</option>
-            <option value="ate_30" {% if filtros.preco == 'ate_30' %}selected{% endif %}>Até R$ 30,00</option>
-            <option value="30_60" {% if filtros.preco == '30_60' %}selected{% endif %}>R$ 30,00 a R$ 60,00</option>
-            <option value="acima_60" {% if filtros.preco == 'acima_60' %}selected{% endif %}>Acima de R$ 60,00</option>
+            <option value="ate_10" {% if filtros.preco == 'ate_10' %}selected{% endif %}>Até R$ 10,00</option>
+            <option value="10_25" {% if filtros.preco == '10_25' %}selected{% endif %}>R$ 10,00 a R$ 25,00</option>
+            <option value="acima_25" {% if filtros.preco == 'acima_25' %}selected{% endif %}>Acima de R$ 25,00</option>
         </select>
+
     </form>
 
     <div class="lista-produtos">
