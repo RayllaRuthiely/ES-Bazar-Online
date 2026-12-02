@@ -8,34 +8,57 @@
         <a href="{{ url_for('busca.pagina_catalogo') }}" class="btn-voltar">Voltar</a>
     </div>
 
-    <div class="foto">
+    <div class="foto" {% if produto.foto %}onclick="abrirModalFoto()" style="cursor: zoom-in;" title="Clique para ampliar"{% endif %}>
         {% if produto.foto %}
-            <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
+            <img src="{{ produto.foto }}" alt="{{ produto.nome }}">
         {% else %}
-            Sem foto
+            Foto
         {% endif %}
     </div>
 
+    {% if produto.foto %}
+    <div id="modal-foto" onclick="fecharModalFoto()" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out;">
+        <img src="{{ produto.foto }}" alt="{{ produto.nome }}" style="max-width: 95%; max-height: 90vh; border-radius: 8px; object-fit: contain;">
+    </div>
+    {% endif %}
+
     <h1>{{ produto.nome }}</h1>
-    <p>{{ produto.descricao or 'Sem descrição informada' }}</p>
-    <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+
+    {% if produto.descricao %}
+        <p>{{ produto.descricao }}</p>
+    {% endif %}
+    <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</p>
     <p><strong>Categoria:</strong> {{ produto.categoria }}</p>
     {% if produto.vendedor %}
         <p><strong>Vendedor:</strong> {{ produto.vendedor }}</p>
     {% endif %}
     {% if produto.telefone %}
         <p><strong>Telefone:</strong> {{ produto.telefone }}</p>
-    {% elif produto.email %}
-        <p><strong>E-mail:</strong> <a href="mailto:{{ produto.email }}">{{ produto.email }}</a></p>
     {% endif %}
     <p>
-        <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
-            {{ produto.status }}
-        </span>
+        <span class="status status-{{ produto.status|lower }}">{{ produto.status }}</span>
     </p>
 
-    <form action="{{ url_for('contato.entrar_em_contato', id_produto=produto.id) }}" method="POST">
-        <button type="submit" class="btn-preto">Entrar em contato</button>
-    </form>
+    {% if produto.telefone %}
+        {% set tel_limpo = produto.telefone|replace('(', '')|replace(')', '')|replace('-', '')|replace(' ', '')|replace('+', '') %}
+        {% set tel_wa = tel_limpo if tel_limpo.startswith('55') and tel_limpo|length >= 12 else '55' ~ tel_limpo %}
+        <a href="https://wa.me{{ tel_wa }}?text={{ ('Olá! Vi seu anúncio \"' ~ produto.nome ~ '\" no Bazar Online e tenho interesse.')|urlencode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn-preto"
+           style="margin-top: 20px;">
+            Entrar em contato via WhatsApp
+        </a>
+    {% endif %}
 </div>
+
+<script>
+    function abrirModalFoto() {
+        document.getElementById('modal-foto').style.display = 'flex';
+    }
+    function fecharModalFoto() {
+        document.getElementById('modal-foto').style.display = 'none';
+    }
+</script>
 {% endblock %}
+
