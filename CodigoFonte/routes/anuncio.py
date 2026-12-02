@@ -115,7 +115,8 @@ def novo_anuncio():
                 URL_FOTO LONGTEXT NOT NULL,
                 ORDEM_FOTO INT DEFAULT 1,
                 ID_ANUNCIO INT NOT NULL,
-                FOREIGN KEY (ID_ANUNCIO) REFERENCES ANUNCIO(ID_ANUNCIO) ON DELETE CASCADE
+                FOREIGN KEY (ID_ANUNCIO)
+                REFERENCES ANUNCIO(ID_ANUNCIO) ON DELETE CASCADE
             )
             """
         )
