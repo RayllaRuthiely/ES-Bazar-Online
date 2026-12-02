@@ -134,6 +134,7 @@ def detalhe_produto(id_produto):
         cursor.close()
         conexao.close()
 
+
 @busca.route("/limpar-teste")
 def limpar_teste():
     conexao = conectar_banco()
@@ -148,4 +149,3 @@ def limpar_teste():
     finally:
         cursor.close()
         conexao.close()
-
