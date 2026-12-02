@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
 
+{% block title %}{{ produto.nome }} - Bazar Online{% endblock %}
+
 {% block content %}
 <div class="pagina-detalhe">
     <div class="topo-voltar">
-        <a href="/catalogo" class="btn-voltar">Voltar</a>
+        <a href="{{ url_for('busca.pagina_catalogo') }}" class="btn-voltar">Voltar</a>
     </div>
 
     <div class="foto">
@@ -18,16 +20,22 @@
     <p>{{ produto.descricao or 'Sem descrição informada' }}</p>
     <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
     <p><strong>Categoria:</strong> {{ produto.categoria }}</p>
+    {% if produto.vendedor %}
+        <p><strong>Vendedor:</strong> {{ produto.vendedor }}</p>
+    {% endif %}
+    {% if produto.telefone %}
+        <p><strong>Telefone:</strong> {{ produto.telefone }}</p>
+    {% elif produto.email %}
+        <p><strong>E-mail:</strong> <a href="mailto:{{ produto.email }}">{{ produto.email }}</a></p>
+    {% endif %}
     <p>
         <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
             {{ produto.status }}
         </span>
     </p>
 
-    <form action="/produto/{{ produto.id }}/contato" method="POST">
+    <form action="{{ url_for('contato.entrar_em_contato', id_produto=produto.id) }}" method="POST">
         <button type="submit" class="btn-preto">Entrar em contato</button>
     </form>
-
 </div>
 {% endblock %}
-

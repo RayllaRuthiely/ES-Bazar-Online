@@ -1,66 +1,91 @@
-from flask import Blueprint, abort, render_template, request
-
 from database.db import conectar_banco
+from flask import Blueprint, abort, render_template, request
 
 busca = Blueprint("busca", __name__)
 
 
 @busca.route("/catalogo", methods=["GET"])
-def catalogo():
-    termo = request.args.get("busca", "").strip()
+def pagina_catalogo():
+    termo = request.args.get("q", request.args.get("busca", "")).strip()
     categoria = request.args.get("categoria", "").strip()
     faixa_preco = request.args.get("preco", "").strip()
 
     conexao = conectar_banco()
     cursor = conexao.cursor(dictionary=True)
 
-    sql = """
-        SELECT
-            a.ID_ANUNCIO AS id,
-            a.TITULO_ANUNCIO AS nome,
-            a.DESCRICAO_ANUNCIO AS descricao,
-            a.PRECO_ANUNCIO AS preco,
-            a.STATUS_ANUNCIO AS status,
-            c.NOME_CATEGORIA AS categoria,
-            (
-                SELECT f.URL_FOTO
-                FROM FOTO f
-                WHERE f.ID_ANUNCIO = a.ID_ANUNCIO
-                ORDER BY f.ORDEM_FOTO
-                LIMIT 1
-            ) AS foto
-        FROM ANUNCIO a
-        JOIN CATEGORIA c ON c.ID_CATEGORIA = a.ID_CATEGORIA
-        WHERE a.ATIVO_ANUNCIO = 1
-    """
-    valores = []
-
-    if termo:
-        sql += " AND (a.TITULO_ANUNCIO LIKE %s OR a.DESCRICAO_ANUNCIO LIKE %s)"
-        valores.extend([f"%{termo}%", f"%{termo}%"])
-
-    if categoria:
-        sql += " AND c.NOME_CATEGORIA = %s"
-        valores.append(categoria)
-
-    if faixa_preco == "ate-30":
-        sql += " AND a.PRECO_ANUNCIO <= %s"
-        valores.append(30)
-    elif faixa_preco == "30-60":
-        sql += " AND a.PRECO_ANUNCIO > %s AND a.PRECO_ANUNCIO <= %s"
-        valores.extend([30, 60])
-    elif faixa_preco == "acima-60":
-        sql += " AND a.PRECO_ANUNCIO > %s"
-        valores.append(60)
-
-    sql += " ORDER BY a.DATA_PUBLICACAO_ANUNCIO DESC"
-
     try:
+        cursor.execute(
+            "SELECT ID_CATEGORIA, NOME_CATEGORIA FROM CATEGORIA ORDER BY NOME_CATEGORIA"
+        )
+        categorias = cursor.fetchall()
+
+        sql = """
+            SELECT
+                a.ID_ANUNCIO AS id,
+                a.TITULO_ANUNCIO AS nome,
+                a.DESCRICAO_ANUNCIO AS descricao,
+                a.PRECO_ANUNCIO AS preco,
+                a.STATUS_ANUNCIO AS status,
+                c.NOME_CATEGORIA AS categoria,
+                (
+                    SELECT f.URL_FOTO
+                    FROM FOTO f
+                    WHERE f.ID_ANUNCIO = a.ID_ANUNCIO
+                    ORDER BY f.ORDEM_FOTO
+                    LIMIT 1
+                ) AS foto
+            FROM ANUNCIO a
+            JOIN CATEGORIA c ON c.ID_CATEGORIA = a.ID_CATEGORIA
+            WHERE a.ATIVO_ANUNCIO = 1
+        """
+        valores = []
+
+        if termo:
+            sql += " AND (a.TITULO_ANUNCIO LIKE %s OR a.DESCRICAO_ANUNCIO LIKE %s)"
+            valores.extend([f"%{termo}%", f"%{termo}%"])
+
+        if categoria:
+            if categoria.isdigit():
+                sql += " AND a.ID_CATEGORIA = %s"
+                valores.append(int(categoria))
+            else:
+                sql += " AND c.NOME_CATEGORIA = %s"
+                valores.append(categoria)
+
+        if faixa_preco == "ate-30":
+            sql += " AND a.PRECO_ANUNCIO <= %s"
+            valores.append(30)
+        elif faixa_preco == "30-60":
+            sql += " AND a.PRECO_ANUNCIO > %s AND a.PRECO_ANUNCIO <= %s"
+            valores.extend([30, 60])
+        elif faixa_preco == "acima-60":
+            sql += " AND a.PRECO_ANUNCIO > %s"
+            valores.append(60)
+        elif faixa_preco == "ate_10":
+            sql += " AND a.PRECO_ANUNCIO <= %s"
+            valores.append(10)
+        elif faixa_preco == "10_25":
+            sql += " AND a.PRECO_ANUNCIO > %s AND a.PRECO_ANUNCIO <= %s"
+            valores.extend([10, 25])
+        elif faixa_preco == "acima_25":
+            sql += " AND a.PRECO_ANUNCIO > %s"
+            valores.append(25)
+
+        sql += " ORDER BY a.DATA_PUBLICACAO_ANUNCIO DESC"
         cursor.execute(sql, tuple(valores) if valores else None)
         produtos = cursor.fetchall()
+
+        filtros = {
+            "q": termo,
+            "busca": termo,
+            "categoria": categoria,
+            "preco": faixa_preco,
+        }
         return render_template(
             "index.html",
             produtos=produtos,
+            categorias=categorias,
+            filtros=filtros,
             busca=termo,
             categoria=categoria,
             preco=faixa_preco,
@@ -83,6 +108,9 @@ def detalhe_produto(id_produto):
             a.PRECO_ANUNCIO AS preco,
             a.STATUS_ANUNCIO AS status,
             c.NOME_CATEGORIA AS categoria,
+            u.NOME_USUARIO AS vendedor,
+            u.TELEFONE_USUARIO AS telefone,
+            u.EMAIL_USUARIO AS email,
             (
                 SELECT f.URL_FOTO
                 FROM FOTO f
@@ -92,6 +120,7 @@ def detalhe_produto(id_produto):
             ) AS foto
         FROM ANUNCIO a
         JOIN CATEGORIA c ON c.ID_CATEGORIA = a.ID_CATEGORIA
+        LEFT JOIN USUARIO u ON u.ID_USUARIO = a.ID_USUARIO
         WHERE a.ID_ANUNCIO = %s AND a.ATIVO_ANUNCIO = 1
     """
 
