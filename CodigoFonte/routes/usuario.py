@@ -1,8 +1,30 @@
+import os
+import uuid
+
 from database.db import conectar_banco
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 
 usuario = Blueprint("usuario", __name__)
+
+EXTENSOES_PERMITIDAS = {"png", "jpg", "jpeg", "webp"}
+
+
+def arquivo_permitido(nome_arquivo):
+    return (
+        "." in nome_arquivo
+        and nome_arquivo.rsplit(".", 1)[1].lower() in EXTENSOES_PERMITIDAS
+    )
 
 
 @usuario.route("/perfil", methods=["GET", "POST"])
@@ -23,20 +45,54 @@ def pagina_perfil():
                 nome = request.form.get("nome", "").strip()
                 email = request.form.get("email", "").strip()
                 telefone = request.form.get("telefone", "").strip()
+                foto = request.files.get("foto")
 
                 if not nome or not email or not telefone:
                     flash("Preencha nome, e-mail e telefone.")
                 else:
-                    cursor.execute(
-                        """
-                        UPDATE USUARIO
-                        SET NOME_USUARIO = %s,
-                            EMAIL_USUARIO = %s,
-                            TELEFONE_USUARIO = %s
-                        WHERE ID_USUARIO = %s
-                        """,
-                        (nome, email, telefone, id_usuario),
-                    )
+                    nome_foto_salva = None
+
+                    if foto and foto.filename:
+                        if arquivo_permitido(foto.filename):
+                            extensao = (
+                                secure_filename(foto.filename).rsplit(".", 1)[1].lower()
+                            )
+                            nome_foto_salva = (
+                                f"perfil_{id_usuario}_{uuid.uuid4().hex[:8]}.{extensao}"
+                            )
+                            pasta_uploads = os.path.join(
+                                current_app.static_folder, "uploads"
+                            )
+                            os.makedirs(pasta_uploads, exist_ok=True)
+                            foto.save(os.path.join(pasta_uploads, nome_foto_salva))
+                        else:
+                            flash("Formato de imagem inválido. Use PNG, JPG ou WEBP.")
+                            return redirect(url_for("usuario.pagina_perfil"))
+
+                    if nome_foto_salva:
+                        cursor.execute(
+                            """
+                            UPDATE USUARIO
+                            SET NOME_USUARIO = %s,
+                                EMAIL_USUARIO = %s,
+                                TELEFONE_USUARIO = %s,
+                                FOTO_USUARIO = %s
+                            WHERE ID_USUARIO = %s
+                            """,
+                            (nome, email, telefone, nome_foto_salva, id_usuario),
+                        )
+                    else:
+                        cursor.execute(
+                            """
+                            UPDATE USUARIO
+                            SET NOME_USUARIO = %s,
+                                EMAIL_USUARIO = %s,
+                                TELEFONE_USUARIO = %s
+                            WHERE ID_USUARIO = %s
+                            """,
+                            (nome, email, telefone, id_usuario),
+                        )
+
                     conexao.commit()
                     session["nome_usuario"] = nome
                     flash("Dados pessoais atualizados com sucesso!")
@@ -71,7 +127,7 @@ def pagina_perfil():
 
         cursor.execute(
             """
-            SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO, TELEFONE_USUARIO
+            SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO, TELEFONE_USUARIO, FOTO_USUARIO
             FROM USUARIO
             WHERE ID_USUARIO = %s
             """,
