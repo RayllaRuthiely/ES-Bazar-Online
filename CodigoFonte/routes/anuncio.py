@@ -1,5 +1,5 @@
-import logging
 import base64
+import logging
 from datetime import datetime
 
 from database.db import conectar_banco
