@@ -32,7 +32,7 @@
 
     <div class="lista-produtos">
         {% for produto in produtos %}
-            <a href="{{ url_for('busca.detalhe_produto', id_anuncio=produto.id) }}" class="card-produto">
+            <a href="{{ url_for('busca.detalhe_produto', id_produto=produto.id) }}" class="card-produto">
                 <div class="foto">
                     {% if produto.foto %}
                         <img src="{{ produto.foto }}" alt="{{ produto.nome }}">
