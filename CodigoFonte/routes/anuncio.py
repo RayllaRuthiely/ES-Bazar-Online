@@ -1,11 +1,9 @@
-import os
-import uuid
+import base64
 from datetime import datetime
 
 from database.db import conectar_banco
 from flask import (
     Blueprint,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -101,18 +99,28 @@ def novo_anuncio():
     preco = float(preco_texto.replace(",", "."))
     id_usuario = session.get("id_usuario", ID_USUARIO_TEMPORARIO)
 
-    # Salva a foto com um nome único em static/uploads
+    # Converte a foto para Base64 para persistir no banco mesmo após reinício do Render
     extensao = nome_foto.rsplit(".", 1)[-1].lower()
-    nome_arquivo = f"{uuid.uuid4().hex}.{extensao}"
-    pasta_uploads = os.path.join(current_app.static_folder, "uploads")
-    os.makedirs(pasta_uploads, exist_ok=True)
-    caminho_foto = os.path.join(pasta_uploads, nome_arquivo)
-    foto.save(caminho_foto)
-    url_foto = f"/static/uploads/{nome_arquivo}"
+    mime = "jpeg" if extensao in {"jpg", "jpeg"} else extensao
+    conteudo_base64 = base64.b64encode(foto.read()).decode("utf-8")
+    url_foto = f"data:image/{mime};base64,{conteudo_base64}"
 
     conexao = conectar_banco()
     cursor = conexao.cursor()
     try:
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS FOTO (
+                ID_FOTO INT AUTO_INCREMENT PRIMARY KEY,
+                URL_FOTO LONGTEXT NOT NULL,
+                ORDEM_FOTO INT DEFAULT 1,
+                ID_ANUNCIO INT NOT NULL,
+                FOREIGN KEY (ID_ANUNCIO) REFERENCES ANUNCIO(ID_ANUNCIO) ON DELETE CASCADE
+            )
+            """
+        )
+        cursor.execute("ALTER TABLE FOTO MODIFY COLUMN URL_FOTO LONGTEXT NOT NULL")
+
         cursor.execute(
             """
             INSERT INTO ANUNCIO
@@ -141,7 +149,6 @@ def novo_anuncio():
 
     except Exception as erro:
         conexao.rollback()
-        os.remove(caminho_foto)
         print("Erro ao publicar anúncio:", erro)
         return render_template(
             "anuncios.html",
