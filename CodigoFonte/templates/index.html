@@ -10,10 +10,16 @@
     </header>
 
     <form method="GET" action="{{ url_for('busca.pagina_catalogo') }}" class="filtros-catalogo">
-        <input type="text" name="q" class="barra-busca" placeholder="Buscar produto" value="{{ filtros.q }}">
+        <input
+            type="text"
+            name="q"
+            class="barra-busca"
+            placeholder="Buscar produto"
+            value="{{ filtros.q }}"
+        >
 
-        <select name="categoria" onchange="this.form.submit()">
-            <option value="">Categoria</option>
+        <select name="categoria" aria-label="Categoria">
+            <option value="">Todas as categorias</option>
             {% for cat in categorias %}
                 <option value="{{ cat.ID_CATEGORIA }}" {% if filtros.categoria == cat.ID_CATEGORIA|string %}selected{% endif %}>
                     {{ cat.NOME_CATEGORIA }}
@@ -21,39 +27,39 @@
             {% endfor %}
         </select>
 
-        <select name="preco" onchange="this.form.submit()">
-            <option value="">Faixa de preço</option>
-            <option value="ate_10" {% if filtros.preco == 'ate_10' %}selected{% endif %}>Até R$ 10,00</option>
-            <option value="10_25" {% if filtros.preco == '10_25' %}selected{% endif %}>R$ 10,00 a R$ 25,00</option>
-            <option value="acima_25" {% if filtros.preco == 'acima_25' %}selected{% endif %}>Acima de R$ 25,00</option>
+        <select name="preco" aria-label="Faixa de preço">
+            <option value="">Todas as faixas de preço</option>
+            <option value="ate-30" {% if filtros.preco == 'ate-30' %}selected{% endif %}>Até R$ 30,00</option>
+            <option value="30-60" {% if filtros.preco == '30-60' %}selected{% endif %}>R$ 30,00 a R$ 60,00</option>
+            <option value="acima-60" {% if filtros.preco == 'acima-60' %}selected{% endif %}>Acima de R$ 60,00</option>
         </select>
 
+        <button type="submit" class="btn-preto">Buscar</button>
     </form>
 
     <div class="lista-produtos">
         {% for produto in produtos %}
-            <a href="{{ url_for('busca.detalhe_produto', id_anuncio=produto.id) }}" class="card-produto">
+            <a href="{{ url_for('busca.detalhe_produto', id_produto=produto.id) }}" class="card-produto">
                 <div class="foto">
                     {% if produto.foto %}
-                        <img src="{{ produto.foto }}" alt="{{ produto.nome }}">
+                        <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
                     {% else %}
-                        Foto
+                        Sem foto
                     {% endif %}
                 </div>
                 <div>
                     <h3>{{ produto.nome }}</h3>
-                    <p>R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</p>
-                    <span class="status status-{{ produto.status|lower }}">{{ produto.status }}</span>
+                    <p>R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+                    <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
+                        {{ produto.status }}
+                    </span>
                 </div>
             </a>
         {% else %}
-            <p>Nenhum produto encontrado.</p>
+            <p class="alerta">Nenhum produto encontrado</p>
         {% endfor %}
     </div>
 
-    <a href="{{ url_for('anuncio.novo_anuncio') }}" class="btn-preto">Novo Anúncio</a>
+    <a href="{{ url_for('anuncio.novo_anuncio') }}" class="btn-preto">Anunciar produto</a>
 </div>
 {% endblock %}
-
-
-
