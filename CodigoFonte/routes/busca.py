@@ -141,11 +141,15 @@ def limpar_teste():
     cursor = conexao.cursor()
     try:
         cursor.execute(
-            "UPDATE ANUNCIO SET ATIVO_ANUNCIO = 0 WHERE TITULO_ANUNCIO = %s",
-            ("Blusa de festa",),
+            """
+            UPDATE ANUNCIO
+            SET ATIVO_ANUNCIO = 0
+            WHERE TITULO_ANUNCIO LIKE %s OR TITULO_ANUNCIO LIKE %s
+            """,
+            ("%Blusa de festa%", "%Blusa Moletom%"),
         )
         conexao.commit()
-        return "Blusa de festa removida! Pode voltar para /catalogo"
+        return "Anúncios antigos removidos! Volte para /catalogo"
     finally:
         cursor.close()
         conexao.close()
