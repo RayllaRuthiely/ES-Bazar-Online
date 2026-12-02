@@ -10,26 +10,32 @@
 
     <div class="foto">
         {% if produto.foto %}
-            <img src="{{ produto.foto }}" alt="{{ produto.nome }}">
+            <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
         {% else %}
-            Foto
+            Sem foto
         {% endif %}
     </div>
 
-    <p><strong>{{ produto.nome }}</strong></p>
-    <p><strong>Descrição:</strong> {{ produto.descricao }}</p>
-    <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</p>
+    <h1>{{ produto.nome }}</h1>
+    <p>{{ produto.descricao or 'Sem descrição informada' }}</p>
+    <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
     <p><strong>Categoria:</strong> {{ produto.categoria }}</p>
+    {% if produto.vendedor %}
+        <p><strong>Vendedor:</strong> {{ produto.vendedor }}</p>
+    {% endif %}
+    {% if produto.telefone %}
+        <p><strong>Telefone:</strong> {{ produto.telefone }}</p>
+    {% elif produto.email %}
+        <p><strong>E-mail:</strong> <a href="mailto:{{ produto.email }}">{{ produto.email }}</a></p>
+    {% endif %}
     <p>
-        <strong>Status:</strong>
-        <span class="status status-{{ produto.status|lower }}">{{ produto.status }}</span>
+        <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
+            {{ produto.status }}
+        </span>
     </p>
 
-    {% set tel_limpo = produto.telefone|replace('(', '')|replace(')', '')|replace('-', '')|replace(' ', '') %}
-    <form action="https://wa.me{{ tel_limpo }}" method="GET" target="_blank">
-        <input type="hidden" name="text" value="Olá! Vi seu anúncio '{{ produto.nome }}' no Bazar Online.">
+    <form action="{{ url_for('contato.entrar_em_contato', id_produto=produto.id) }}" method="POST">
         <button type="submit" class="btn-preto">Entrar em contato</button>
     </form>
 </div>
 {% endblock %}
-
