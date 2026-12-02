@@ -4,6 +4,20 @@ from flask import Blueprint, render_template, request
 busca = Blueprint("busca", __name__)
 
 
+def garantir_tabela_foto(cursor):
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS FOTO (
+            ID_FOTO INT AUTO_INCREMENT PRIMARY KEY,
+            URL_FOTO VARCHAR(255) NOT NULL,
+            ORDEM_FOTO INT DEFAULT 1,
+            ID_ANUNCIO INT NOT NULL,
+            FOREIGN KEY (ID_ANUNCIO) REFERENCES ANUNCIO(ID_ANUNCIO) ON DELETE CASCADE
+        )
+        """
+    )
+
+
 @busca.route("/catalogo", methods=["GET"])
 def pagina_catalogo():
     termo = request.args.get("q", "").strip()
@@ -13,6 +27,9 @@ def pagina_catalogo():
     conexao = conectar_banco()
     cursor = conexao.cursor(dictionary=True)
     try:
+        garantir_tabela_foto(cursor)
+        conexao.commit()
+
         cursor.execute(
             "SELECT ID_CATEGORIA, NOME_CATEGORIA FROM CATEGORIA ORDER BY NOME_CATEGORIA"
         )
@@ -66,6 +83,9 @@ def detalhe_produto(id_anuncio):
     conexao = conectar_banco()
     cursor = conexao.cursor(dictionary=True)
     try:
+        garantir_tabela_foto(cursor)
+        conexao.commit()
+
         cursor.execute(
             """
             SELECT
