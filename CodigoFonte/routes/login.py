@@ -37,7 +37,7 @@ def pagina_login():
             session["id_usuario"] = usuario["ID_USUARIO"]
             session["nome_usuario"] = usuario["NOME_USUARIO"]
 
-            return redirect(url_for("anuncio.novo_anuncio"))
+            return redirect(url_for("busca.pagina_catalogo"))
 
         else:
             return render_template("acesso.html", mensagem="Senha incorreta.")

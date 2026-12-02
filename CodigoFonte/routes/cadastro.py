@@ -1,5 +1,5 @@
 from database.db import conectar_banco
-from flask import Blueprint, render_template, request
+from flask import Blueprint, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash
 
 cadastro = Blueprint("cadastro", __name__)
@@ -31,10 +31,12 @@ def pagina_cadastro():
     try:
         cursor.execute(comando_sql, valores)
         conexao.commit()
-        return render_template(
-            "acesso.html",
-            mensagem="Usuário cadastrado com sucesso! Agora você já pode entrar.",
-        )
+
+        session.clear()
+        session["id_usuario"] = cursor.lastrowid
+        session["nome_usuario"] = nome
+
+        return redirect(url_for("busca.pagina_catalogo"))
     except Exception as erro:
         print("Erro ao cadastrar usuário:", erro)
         return render_template(
