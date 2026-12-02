@@ -1,6 +1,5 @@
-from flask import Blueprint, flash, redirect, url_for
-
 from database.db import conectar_banco
+from flask import Blueprint, flash, redirect, url_for
 
 contato = Blueprint("contato", __name__)
 

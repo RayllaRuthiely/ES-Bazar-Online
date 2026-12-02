@@ -47,15 +47,11 @@ class BancoFalso:
         pass
 
 
-def test_catalogo_filtra_por_busca_categoria_e_faixa_de_preco(
-    client, monkeypatch
-):
+def test_catalogo_filtra_por_busca_categoria_e_faixa_de_preco(client, monkeypatch):
     banco = BancoFalso()
     monkeypatch.setattr(rota_busca, "conectar_banco", lambda: banco)
 
-    resposta = client.get(
-        "/catalogo?q=Camisa&categoria=1&preco=30-60"
-    )
+    resposta = client.get("/catalogo?q=Camisa&categoria=1&preco=30-60")
 
     assert resposta.status_code == 200
     assert b"Camisa" in resposta.data
@@ -68,9 +64,7 @@ def test_catalogo_filtra_por_busca_categoria_e_faixa_de_preco(
     )
 
 
-def test_detalhe_exibe_produto_e_retorna_404_quando_nao_existe(
-    client, monkeypatch
-):
+def test_detalhe_exibe_produto_e_retorna_404_quando_nao_existe(client, monkeypatch):
     banco = BancoFalso()
     monkeypatch.setattr(rota_busca, "conectar_banco", lambda: banco)
 
