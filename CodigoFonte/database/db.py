@@ -14,5 +14,7 @@ def conectar_banco():
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "BAZAR_ONLINE"),
+        use_pure=True,
+        connection_timeout=10,
     )
     return conexao
