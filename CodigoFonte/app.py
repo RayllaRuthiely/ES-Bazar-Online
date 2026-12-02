@@ -6,7 +6,6 @@ from flask import Flask, jsonify, redirect, url_for
 from routes.anuncio import anuncio
 from routes.busca import busca
 from routes.cadastro import cadastro
-from routes.categoria import categoria
 from routes.contato import contato
 from routes.login import login
 from routes.usuario import usuario
@@ -22,7 +21,6 @@ app.register_blueprint(cadastro)
 app.register_blueprint(login)
 app.register_blueprint(usuario)
 app.register_blueprint(anuncio)
-app.register_blueprint(categoria)
 app.register_blueprint(busca)
 app.register_blueprint(contato)
 
