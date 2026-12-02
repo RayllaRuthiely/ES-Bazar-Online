@@ -115,3 +115,18 @@ def detalhe_produto(id_anuncio):
         cursor.close()
         conexao.close()
 
+@busca.route("/limpar-teste")
+def limpar_teste():
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            "UPDATE ANUNCIO SET ATIVO_ANUNCIO = 0 WHERE TITULO_ANUNCIO = %s",
+            ("Blusa de festa",),
+        )
+        conexao.commit()
+        return "Blusa de festa removida! Pode voltar para /catalogo"
+    finally:
+        cursor.close()
+        conexao.close()
+
