@@ -127,7 +127,8 @@ def pagina_perfil():
 
         cursor.execute(
             """
-            SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO, TELEFONE_USUARIO, FOTO_USUARIO
+            SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO,
+                   TELEFONE_USUARIO, FOTO_USUARIO
             FROM USUARIO
             WHERE ID_USUARIO = %s
             """,
