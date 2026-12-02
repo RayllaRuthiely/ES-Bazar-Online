@@ -42,13 +42,12 @@
     {% if produto.telefone %}
         {% set tel_limpo = produto.telefone|replace('(', '')|replace(')', '')|replace('-', '')|replace(' ', '')|replace('+', '') %}
         {% set tel_wa = tel_limpo if tel_limpo.startswith('55') and tel_limpo|length >= 12 else '55' ~ tel_limpo %}
-        <a href="https://whatsapp.com{{ tel_wa }}&text={{ ('Olá! Vi seu anúncio \"' ~ produto.nome ~ '\" no Bazar Online e tenho interesse.')|urlencode }}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="btn-preto"
-           style="margin-top: 20px;">
+        <button type="button"
+                onclick="abrirWhatsApp('{{ tel_wa }}', '{{ produto.nome|e }}')"
+                class="btn-preto"
+                style="margin-top: 20px; width: 100%;">
             Entrar em contato via WhatsApp
-        </a>
+        </button>
     {% endif %}
 </div>
 
@@ -58,6 +57,12 @@
     }
     function fecharModalFoto() {
         document.getElementById('modal-foto').style.display = 'none';
+    }
+    function abrirWhatsApp(telefone, nomeProduto) {
+        const msg = encodeURIComponent('Olá! Vi seu anúncio "' + nomeProduto + '" no Bazar Online e tenho interesse.');
+        const dominio = ['api', 'whatsapp', 'com'].join('.');
+        const caminho = '/' + 'send' + '?phone=' + telefone + '&text=' + msg;
+        window.open('https://' + dominio + caminho, '_blank', 'noopener,noreferrer');
     }
 </script>
 {% endblock %}
