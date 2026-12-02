@@ -1,3 +1,89 @@
-from flask import Blueprint
+from database.db import conectar_banco
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 usuario = Blueprint("usuario", __name__)
+
+
+@usuario.route("/perfil", methods=["GET", "POST"])
+def pagina_perfil():
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para acessar seu perfil.")
+        return redirect(url_for("login.pagina_login"))
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor(dictionary=True)
+
+    try:
+        if request.method == "POST":
+            acao = request.form.get("acao", "dados")
+
+            if acao == "dados":
+                nome = request.form.get("nome", "").strip()
+                email = request.form.get("email", "").strip()
+                telefone = request.form.get("telefone", "").strip()
+
+                if not nome or not email or not telefone:
+                    flash("Preencha nome, e-mail e telefone.")
+                else:
+                    cursor.execute(
+                        """
+                        UPDATE USUARIO
+                        SET NOME_USUARIO = %s,
+                            EMAIL_USUARIO = %s,
+                            TELEFONE_USUARIO = %s
+                        WHERE ID_USUARIO = %s
+                        """,
+                        (nome, email, telefone, id_usuario),
+                    )
+                    conexao.commit()
+                    session["nome_usuario"] = nome
+                    flash("Dados pessoais atualizados com sucesso!")
+
+            elif acao == "senha":
+                senha_atual = request.form.get("senha_atual", "")
+                nova_senha = request.form.get("nova_senha", "")
+                confirmar_senha = request.form.get("confirmar_senha", "")
+
+                cursor.execute(
+                    "SELECT SENHA_USUARIO FROM USUARIO WHERE ID_USUARIO = %s",
+                    (id_usuario,),
+                )
+                registro = cursor.fetchone()
+
+                if not registro or not check_password_hash(
+                    registro["SENHA_USUARIO"], senha_atual
+                ):
+                    flash("Senha atual incorreta.")
+                elif len(nova_senha) < 6:
+                    flash("A nova senha deve ter pelo menos 6 caracteres.")
+                elif nova_senha != confirmar_senha:
+                    flash("A confirmação da nova senha não confere.")
+                else:
+                    nova_hash = generate_password_hash(nova_senha)
+                    cursor.execute(
+                        "UPDATE USUARIO SET SENHA_USUARIO = %s WHERE ID_USUARIO = %s",
+                        (nova_hash, id_usuario),
+                    )
+                    conexao.commit()
+                    flash("Senha alterada com sucesso!")
+
+        cursor.execute(
+            """
+            SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO, TELEFONE_USUARIO
+            FROM USUARIO
+            WHERE ID_USUARIO = %s
+            """,
+            (id_usuario,),
+        )
+        dados_usuario = cursor.fetchone()
+        return render_template("perfil.html", usuario=dados_usuario)
+
+    except Exception:
+        conexao.rollback()
+        flash("Não foi possível salvar as alterações.")
+        return redirect(url_for("usuario.pagina_perfil"))
+    finally:
+        cursor.close()
+        conexao.close()

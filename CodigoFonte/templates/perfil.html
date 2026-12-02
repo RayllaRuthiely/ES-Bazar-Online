@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Meu Perfil - Bazar Online{% endblock %}
+
+{% block content %}
+<div class="pagina-perfil">
+    <div class="topo-catalogo">
+        <h1>Meu Perfil</h1>
+        <a href="/catalogo">Voltar</a>
+    </div>
+
+    <form action="/perfil" method="POST" style="margin-bottom: 32px;">
+        <input type="hidden" name="acao" value="dados">
+
+        <label for="nome"><strong>Nome completo</strong></label>
+        <input type="text" id="nome" name="nome" required value="{{ usuario.NOME_USUARIO }}">
+
+        <label for="email"><strong>E-mail</strong></label>
+        <input type="email" id="email" name="email" required value="{{ usuario.EMAIL_USUARIO }}">
+
+        <label for="telefone"><strong>Telefone / WhatsApp</strong></label>
+        <input type="text" id="telefone" name="telefone" required value="{{ usuario.TELEFONE_USUARIO }}">
+
+        <button type="submit" class="btn-preto">Salvar dados</button>
+    </form>
+
+    <h2 style="margin-bottom: 16px;">Alterar Senha</h2>
+    <form action="/perfil" method="POST">
+        <input type="hidden" name="acao" value="senha">
+
+        <input type="password" name="senha_atual" placeholder="Senha atual" required>
+        <input type="password" name="nova_senha" placeholder="Nova senha (mínimo 6 caracteres)" required>
+        <input type="password" name="confirmar_senha" placeholder="Confirmar nova senha" required>
+
+        <button type="submit" class="btn-branco">Atualizar senha</button>
+    </form>
+</div>
+{% endblock %}

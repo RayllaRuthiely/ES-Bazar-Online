@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Anúncio - Bazar Online{% endblock %}
+
+{% block content %}
+<div class="pagina-novo-anuncio">
+    <h1 class="titulo-novo-anuncio">Editar Anúncio</h1>
+
+    {% if erros %}
+        <div class="alerta erro">
+            {% for erro in erros %}
+                <p>{{ erro }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% set form_dados = dados | default({}) %}
+
+    <form class="form-anuncio" action="/editar-anuncio/{{ id_anuncio }}" method="POST" enctype="multipart/form-data">
+        <label for="foto" class="caixa-upload-foto" id="label-foto">
+            {% if foto_atual %}
+                <span id="texto-upload" style="display: none;">Alterar foto</span>
+                <img id="preview-foto" src="{{ foto_atual }}" alt="Foto do anúncio">
+            {% else %}
+                <span id="texto-upload">Adicionar foto</span>
+                <img id="preview-foto" src="" alt="Prévia da foto" style="display: none;">
+            {% endif %}
+        </label>
+        <input type="file" id="foto" name="foto" accept=".jpg,.jpeg,.png,.webp" style="display: none;">
+
+        <input type="text" id="titulo" name="titulo" maxlength="50" required
+               value="{{ form_dados.get('titulo', '') }}" placeholder="Título">
+
+        <input type="text" id="descricao" name="descricao" maxlength="100"
+               value="{{ form_dados.get('descricao', '') }}" placeholder="Descrição">
+
+        <input type="number" id="preco" name="preco" min="0.01" step="0.01" required
+               value="{{ form_dados.get('preco', '') }}" placeholder="Preço">
+
+        <select id="categoria" name="categoria" required>
+            <option value="">Categoria</option>
+            {% for categoria in categorias %}
+                <option value="{{ categoria.ID_CATEGORIA }}"
+                    {% if form_dados.get('categoria')|string == categoria.ID_CATEGORIA|string %}selected{% endif %}>
+                    {{ categoria.NOME_CATEGORIA }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <div class="acoes-duplas">
+            <a href="/meus-anuncios" class="btn-branco">Cancelar</a>
+            <button type="submit" class="btn-preto">Salvar alterações</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const inputFoto = document.getElementById('foto');
+    const previewFoto = document.getElementById('preview-foto');
+    const textoUpload = document.getElementById('texto-upload');
+
+    inputFoto.addEventListener('change', function () {
+        const arquivo = this.files[0];
+        if (arquivo) {
+            const leitor = new FileReader();
+            leitor.onload = function (e) {
+                previewFoto.src = e.target.result;
+                previewFoto.style.display = 'block';
+                textoUpload.style.display = 'none';
+            };
+            leitor.readAsDataURL(arquivo);
+        }
+    });
+</script>
+{% endblock %}

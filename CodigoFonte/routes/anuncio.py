@@ -205,6 +205,126 @@ def meus_anuncios():
         conexao.close()
 
 
+@anuncio.route("/editar-anuncio/<int:id_anuncio>", methods=["GET", "POST"])
+def editar_anuncio(id_anuncio):
+    id_usuario = session.get("id_usuario")
+    if not id_usuario:
+        flash("Faça login para editar um anúncio.")
+        return redirect(url_for("login.pagina_login"))
+
+    categorias = buscar_categorias()
+    conexao = conectar_banco()
+    cursor = conexao.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            """
+            SELECT
+                a.ID_ANUNCIO AS id,
+                a.TITULO_ANUNCIO AS titulo,
+                a.DESCRICAO_ANUNCIO AS descricao,
+                a.PRECO_ANUNCIO AS preco,
+                a.ID_CATEGORIA AS categoria,
+                (
+                    SELECT f.URL_FOTO
+                    FROM FOTO f
+                    WHERE f.ID_ANUNCIO = a.ID_ANUNCIO
+                    ORDER BY f.ORDEM_FOTO
+                    LIMIT 1
+                ) AS foto
+            FROM ANUNCIO a
+            WHERE a.ID_ANUNCIO = %s AND a.ID_USUARIO = %s AND a.ATIVO_ANUNCIO = 1
+            """,
+            (id_anuncio, id_usuario),
+        )
+        item = cursor.fetchone()
+        if not item:
+            flash("Anúncio não encontrado.")
+            return redirect(url_for("anuncio.meus_anuncios"))
+
+        if request.method == "GET":
+            return render_template(
+                "editar_anuncio.html",
+                categorias=categorias,
+                dados=item,
+                foto_atual=item["foto"],
+                id_anuncio=id_anuncio,
+            )
+
+        titulo = request.form.get("titulo", "").strip()
+        descricao = request.form.get("descricao", "").strip()
+        preco_texto = request.form.get("preco", "").strip()
+        id_categoria = request.form.get("categoria", "").strip()
+        foto = request.files.get("foto")
+        nome_foto = foto.filename if foto and foto.filename else "mantida.jpg"
+
+        ids_categorias = {c["ID_CATEGORIA"] for c in categorias}
+        erros = validar_anuncio(
+            titulo, descricao, preco_texto, id_categoria, nome_foto, ids_categorias
+        )
+
+        if erros:
+            return render_template(
+                "editar_anuncio.html",
+                categorias=categorias,
+                erros=erros,
+                dados=request.form,
+                foto_atual=item["foto"],
+                id_anuncio=id_anuncio,
+            ), 422
+
+        preco = float(preco_texto.replace(",", "."))
+        cursor.execute(
+            """
+            UPDATE ANUNCIO
+            SET TITULO_ANUNCIO = %s,
+                DESCRICAO_ANUNCIO = %s,
+                PRECO_ANUNCIO = %s,
+                ID_CATEGORIA = %s
+            WHERE ID_ANUNCIO = %s AND ID_USUARIO = %s
+            """,
+            (
+                titulo,
+                descricao,
+                preco,
+                int(id_categoria),
+                id_anuncio,
+                id_usuario,
+            ),
+        )
+
+        if foto and foto.filename:
+            extensao = foto.filename.rsplit(".", 1)[-1].lower()
+            mime = "jpeg" if extensao in {"jpg", "jpeg"} else extensao
+            conteudo_base64 = base64.b64encode(foto.read()).decode("utf-8")
+            url_foto = f"data:image/{mime};base64,{conteudo_base64}"
+
+            cursor.execute(
+                "DELETE FROM FOTO WHERE ID_ANUNCIO = %s",
+                (id_anuncio,),
+            )
+            cursor.execute(
+                """
+                INSERT INTO FOTO (URL_FOTO, ORDEM_FOTO, ID_ANUNCIO) VALUES (%s, %s, %s)
+                """,
+                (url_foto, 1, id_anuncio),
+            )
+
+        conexao.commit()
+        log.info("anuncio_editado id=%s usuario=%s", id_anuncio, id_usuario)
+        flash("Anúncio atualizado com sucesso!")
+        return redirect(url_for("anuncio.meus_anuncios"))
+
+    except Exception as erro:
+        conexao.rollback()
+        log.error("editar_anuncio falhou: %s", type(erro).__name__)
+        flash("Não foi possível atualizar o anúncio.")
+        return redirect(url_for("anuncio.meus_anuncios"))
+    finally:
+        cursor.close()
+        conexao.close()
+
+
 @anuncio.route("/alterar-status/<int:id_anuncio>", methods=["POST"])
 def alterar_status(id_anuncio):
     id_usuario = session.get("id_usuario")
