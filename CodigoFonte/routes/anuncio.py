@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 from datetime import datetime
@@ -15,6 +16,7 @@ from flask import (
 )
 
 anuncio = Blueprint("anuncio", __name__)
+log = logging.getLogger(__name__)
 
 # Limites iguais aos das colunas da tabela ANUNCIO
 TAMANHO_MAXIMO_TITULO = 50
@@ -138,11 +140,12 @@ def novo_anuncio():
             (url_foto, 1, id_anuncio),
         )
         conexao.commit()
+        log.info("anuncio_publicado id=%s usuario=%s", id_anuncio, id_usuario)
 
     except Exception as erro:
         conexao.rollback()
         os.remove(caminho_foto)
-        print("Erro ao publicar anúncio:", erro)
+        log.error("publicar_anuncio falhou: %s", type(erro).__name__)
         return render_template(
             "anuncios.html",
             categorias=categorias,
@@ -221,7 +224,7 @@ def alterar_status(id_anuncio):
         flash("Status do anúncio atualizado!")
     except Exception as erro:
         conexao.rollback()
-        print("Erro ao alterar status:", erro)
+        log.error("alterar_status falhou: %s", type(erro).__name__)
         flash("Não foi possível atualizar o status.")
     finally:
         cursor.close()
@@ -253,7 +256,7 @@ def remover_anuncio(id_anuncio):
         flash("Anúncio removido com sucesso!")
     except Exception as erro:
         conexao.rollback()
-        print("Erro ao remover anúncio:", erro)
+        log.error("remover_anuncio falhou: %s", type(erro).__name__)
         flash("Não foi possível remover o anúncio.")
     finally:
         cursor.close()

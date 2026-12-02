@@ -1,0 +1,13 @@
+name: monitoramento
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  saude:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar /health
+        run: curl --fail --silent --show-error --max-time 60 "${{ vars.URL_APP }}/health"

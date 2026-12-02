@@ -306,3 +306,10 @@ Os resultados de implantação, homologação, backup, restauração e monitoram
 | 01/12/2026 | Samuel Felipe | `618c2ab` | Criação e publicação do manual de operação (`OPERACAO.md`) na branch `main` | Sucesso — Documento integrado ao repositório |
 | 01/12/2026 | Raylla Ruthiely | `618c2ab` / `bd8d583` | Configuração do Web Service no Render, integração com banco MySQL (Aiven) e ativação do CD (*Auto-Deploy* da branch `main`) | Sucesso — Serviço **Live** em `https://onrender.com` |
 
+
+## 17. Verificação de saúde, logs e tarefa agendada
+
+- **Verificação de saúde:** `GET /health` devolve `status`, `banco` e `versao` (variável `VERSAO` do Render). Responde 200 quando o banco conecta e 503 quando não conecta. Os testes dessa rota rodam no CI (`tests/test_health.py`).
+- **Registro de eventos:** o fluxo principal registra `login_ok`, `login_recusado` e `anuncio_publicado` apenas com o id do usuário e do anúncio. Nunca registrar senha, e-mail, telefone ou texto do formulário. Os erros registram só o tipo da exceção.
+- **Tarefa agendada:** `CodigoFonte/tarefas/expirar_anuncios.py` desativa anúncios publicados há mais de `DIAS_PARA_EXPIRAR` dias (padrão 90). É idempotente: rodar duas vezes seguidas não muda o resultado da segunda. Executa todo dia às 06:00 UTC pelo workflow `expirar-anuncios.yml`, usando os *secrets* do repositório (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
+- **Monitoramento com alerta:** o workflow `monitoramento.yml` consulta `/health` a cada 15 minutos. Se falhar, o GitHub envia e-mail de falha do workflow a quem mantém o repositório. A URL fica na variável de repositório `URL_APP`.

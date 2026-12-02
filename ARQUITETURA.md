@@ -84,7 +84,7 @@ Códigos de status: 200 leitura ou alteração; 201 criação; 204 remoção; 40
 | A-03 | Contrato escrito antes da implementação, na pasta `contrato/`, alterado só por pull request revisado | Frontend e backend avançam em paralelo | Toda mudança de contrato passa por revisão das duas partes | Aceita |
 | A-04 | Uma base relacional, acessada só pelo backend. Descartado: o frontend acessar o banco | Transação de anúncio e fotos; modelo de dados relacional do `PROJETO.md` | Toda consulta passa pelo backend | Aceita |
 | A-05 | Data e hora geradas pelo servidor, em ISO 8601 com fuso. Descartado: data enviada pelo cliente | O relógio do cliente não é confiável, e `data_criacao` ordena o catálogo | Os testes precisam controlar o relógio | Aceita |
-| A-06 | Local de guarda das fotos | Depende do ambiente de implantação | O backend é o único que conhece o local | Proposta, a decidir no Capítulo 14 |
+| A-06 | Plataforma e implantação: Render (Web Service, Python, `gunicorn app:app`) e MySQL na Aiven; configuração só por variáveis de ambiente do Render; produção publicada a partir de tag Git na `main`. Descartado: segredos ou `.env` no repositório | Gratuito, sem servidor próprio, deploy a partir do GitHub | Plano Free dorme sem uso e o disco do Render é temporário: as fotos em `static/uploads/` somem a cada novo deploy até o local das fotos ser decidido | Aceita (plataforma); local das fotos em aberto |
 | A-07 | Tecnologia do frontend, do backend e do banco | Em escolha pelos critérios da Tabela 7.11: conhecimento da equipe, documentação, licença, implantação gratuita e suporte a testes | — | Proposta, a decidir |
 
 ## Pontos em aberto
