@@ -6,20 +6,27 @@
         <a href="/catalogo" class="btn-voltar">Voltar</a>
     </div>
 
-    <!-- TODO (Maria Eduarda): Construir a visualização completa do produto.
-         Requisitos para integrar com a rota /produto/<id> do app.py:
-         
-         1. Exibir a foto do produto ({{ produto.foto }}) ou um espaço padrão caso não tenha foto.
-         2. Exibir as informações detalhadas recebidas na variável 'produto':
-            - Nome ({{ produto.nome }})
-            - Descrição ({{ produto.descricao }})
-            - Preço ({{ produto.preco }})
-            - Categoria ({{ produto.categoria }})
-            - Status ({{ produto.status }})
-         3. Criar formulário de contato:
-            - Tag <form> enviando para action="/produto/{{ produto.id }}/contato" com method="POST".
-            - Botão type="submit" com o texto "Entrar em contato".
-    -->
+    <div class="foto">
+        {% if produto.foto %}
+            <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
+        {% else %}
+            Sem foto
+        {% endif %}
+    </div>
+
+    <h1>{{ produto.nome }}</h1>
+    <p>{{ produto.descricao or 'Sem descrição informada' }}</p>
+    <p><strong>Preço:</strong> R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+    <p><strong>Categoria:</strong> {{ produto.categoria }}</p>
+    <p>
+        <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
+            {{ produto.status }}
+        </span>
+    </p>
+
+    <form action="/produto/{{ produto.id }}/contato" method="POST">
+        <button type="submit" class="btn-preto">Entrar em contato</button>
+    </form>
 
 </div>
 {% endblock %}

@@ -4,30 +4,60 @@
 <div class="pagina-catalogo">
     <header class="topo-catalogo">
         <h1>Catálogo</h1>
-        <!-- TODO (Maria Eduarda): Adicionar link para /meus-anuncios -->
+        <a href="/meus-anuncios">Meus anúncios</a>
     </header>
 
-    <!-- TODO (Maria Eduarda): Criar formulário de filtros do catálogo.
-         Requisitos para integrar com a rota /catalogo do app.py:
-         1. Tag <form> com method="GET" e action="/catalogo".
-         2. Input de texto para busca (name="busca").
-         3. Select de categoria (name="categoria") com valores: Roupas, Calçados, Acessórios e Outros.
-         4. Select de faixa de preço (name="preco") com valores exatos:
-            - "ate-30" (Até R$ 30,00)
-            - "30-60" (R$ 30,00 a R$ 60,00)
-            - "acima-60" (Acima de R$ 60,00)
-    -->
+    <form class="filtros-catalogo" method="GET" action="/catalogo">
+        <input
+            class="barra-busca"
+            type="text"
+            name="busca"
+            value="{{ busca or '' }}"
+            placeholder="Buscar produtos"
+        >
 
-    <!-- TODO (Maria Eduarda): Criar listagem de produtos usando Jinja2.
-         Requisitos:
-         1. Percorrer a lista 'produtos' recebida do app.py ({% for produto in produtos %}).
-         2. Cada card deve ser um link apontando para "/produto/{{ produto.id }}".
-         3. Exibir foto (produto.foto), nome (produto.nome), preço (produto.preco) e status (produto.status).
-         4. Caso a lista esteja vazia ({% else %}), exibir aviso "Nenhum produto encontrado".
-    -->
+        <select name="categoria" aria-label="Categoria">
+            <option value="">Todas as categorias</option>
+            <option value="Roupas" {% if categoria == 'Roupas' %}selected{% endif %}>Roupas</option>
+            <option value="Calçados" {% if categoria == 'Calçados' %}selected{% endif %}>Calçados</option>
+            <option value="Acessórios" {% if categoria == 'Acessórios' %}selected{% endif %}>Acessórios</option>
+            <option value="Outros" {% if categoria == 'Outros' %}selected{% endif %}>Outros</option>
+        </select>
 
-    <!-- TODO (Maria Eduarda): Adicionar no rodapé um botão/link apontando para "/novo-anuncio" -->
+        <select name="preco" aria-label="Faixa de preço">
+            <option value="">Todas as faixas de preço</option>
+            <option value="ate-30" {% if preco == 'ate-30' %}selected{% endif %}>Até R$ 30,00</option>
+            <option value="30-60" {% if preco == '30-60' %}selected{% endif %}>R$ 30,00 a R$ 60,00</option>
+            <option value="acima-60" {% if preco == 'acima-60' %}selected{% endif %}>Acima de R$ 60,00</option>
+        </select>
 
+        <button type="submit" class="btn-preto">Buscar</button>
+    </form>
+
+    <div class="lista-produtos">
+        {% for produto in produtos %}
+            <a class="card-produto" href="/produto/{{ produto.id }}">
+                <div class="foto">
+                    {% if produto.foto %}
+                        <img src="{{ produto.foto }}" alt="Foto de {{ produto.nome }}">
+                    {% else %}
+                        Sem foto
+                    {% endif %}
+                </div>
+                <div>
+                    <h3>{{ produto.nome }}</h3>
+                    <p>R$ {{ "%.2f"|format(produto.preco|float)|replace(".", ",") }}</p>
+                    <span class="status {% if produto.status == 'Reservado' %}status-reservado{% elif produto.status == 'Vendido' %}status-vendido{% endif %}">
+                        {{ produto.status }}
+                    </span>
+                </div>
+            </a>
+        {% else %}
+            <p class="alerta">Nenhum produto encontrado</p>
+        {% endfor %}
+    </div>
+
+    <a href="/novo-anuncio" class="btn-preto">Anunciar produto</a>
 </div>
 {% endblock %}
 
