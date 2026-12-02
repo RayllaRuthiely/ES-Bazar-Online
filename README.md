@@ -24,14 +24,14 @@ Desenvolver uma plataforma de bazar online voltada para os moradores de Palmas, 
 
 A plataforma terá como foco facilitar a busca, divulgação e negociação de produtos entre compradores e vendedores da cidade, proporcionando uma experiência simples e organizada para a compra e venda local.
 
-## Funcionalidades previstas
+## Funcionalidades
 
-- [ ] Cadastro de usuário
-- [ ] Cadastro de produtos
-- [ ] Listagem de produtos disponíveis
-- [ ] Busca por produtos
-- [ ] Filtro por categoria
-- [ ] Visualização dos detalhes do produto
+- [x] Cadastro e autenticação de usuários (com hash de senha)
+- [x] Cadastro e publicação de anúncios com fotos
+- [x] Listagem de produtos disponíveis no catálogo
+- [x] Busca por palavra-chave e filtro por categoria e faixa de preço
+- [x] Visualização dos detalhes do produto e contato direto com o vendedor
+- [x] Gerenciamento de status (Disponível, Reservado, Vendido) e remoção lógica de anúncios
 
 ## Equipe
 
@@ -44,46 +44,51 @@ A plataforma terá como foco facilitar a busca, divulgação e negociação de p
 ## Tecnologias
 
 - **Linguagem:** Python 3.12+
-- **Framework Web:** Flask
-- **Banco de Dados:** MySQL (`mysql-connector-python`)
+- **Framework Web:** Flask e Gunicorn
+- **Banco de Dados:** MySQL (`mysql-connector-python`) hospedado na Aiven
 - **Testes e Qualidade:** Pytest, `pytest-cov` e Ruff
-- **Integração Contínua:** GitHub Actions
+- **CI/CD e Hospedagem:** GitHub Actions e Render
 
-## Como executar
+## Como executar localmente
 
-1. **Clonar o repositório e ativar o ambiente virtual:**
+1. **Clonar o repositório e criar o ambiente virtual:**
    ```bash
    git clone https://github.com
    cd ES-Bazar-Online
    python -m venv venv
    ```
+   *(Ative o ambiente virtual com `venv\Scripts\activate` no Windows ou `source venv/bin/activate` no Linux/macOS)*
 
 2. **Instalar as dependências da aplicação e de testes:**
    ```bash
    pip install -r requirements-dev.txt
    ```
 
-3. **Executar a aplicação Flask:**
-   ```bash
-   python CodigoFonte/app.py
-   ```
+3. **Configurar as variáveis de ambiente:**
+   Copie o arquivo `CodigoFonte/.env.example` para `CodigoFonte/.env` e preencha os dados de conexão com o banco MySQL (`BAZAR_ONLINE`). Veja mais detalhes no [`OPERACAO.md`](OPERACAO.md).
 
-4. **Executar a suíte de testes automatizados e cobertura:**
+4. **Executar a aplicação Flask:**
+   ```bash
+   cd CodigoFonte
+   python app.py
+   ```
+   Acesse no navegador: `http://127.0.0.1:5000`
+
+5. **Executar a suíte de testes automatizados e cobertura:**
    ```bash
    pytest -v --cov=CodigoFonte --cov-report=term-missing
    ```
 
 ## Status
 
-Projeto em desenvolvimento (**19 de 35 entregáveis concluídos** — Capítulos 1 a 12 finalizados; Capítulos 13 a 16 planejados).
-
+Projeto na reta final (**31 de 35 entregáveis concluídos** — Capítulos 1 a 15 finalizados; Capítulo 16 em andamento para o fechamento da versão `v1.0.0`).
 
 ### Gráfico de Burndown — Evolução e Entregas Restantes
 
 ```mermaid
 xychart-beta
     title "Burndown Geral — Bazar Online (35 Entregáveis)"
-    x-axis ["Início", "3m", "2m", "1m", "1sem", "Hoje", "Cap.13", "Cap.14", "Cap.15", "Cap.16"]
+    x-axis ["Início", "3m", "2m", "1m", "1sem", "Cap.12", "Cap.13", "Cap.14", "Cap.15", "Cap.16"]
     y-axis "Entregáveis Restantes" 0 --> 35
     line "Meta Ideal" [35, 31, 27, 23, 19, 15, 12, 8, 4, 0]
     line "Real + Projeção" [35, 34, 32, 30, 27, 16, 12, 8, 4, 0]
@@ -91,9 +96,9 @@ xychart-beta
 
 **Legenda:**
 * 🔵 **Linha Azul (Meta Ideal):** Ritmo linear esperado ao longo do semestre.
-* 🟢 **Linha Verde (Real + Projeção):** Progresso real até hoje (**16 entregáveis restantes**) e planejamento para os Capítulos 13 a 16 até a versão `v1.0.0`.
-
+* 🟢 **Linha Verde (Real + Projeção):** Progresso real até a conclusão do Capítulo 15 (**4 entregáveis restantes**) e projeção de encerramento no Capítulo 16 (`v1.0.0`).
 
 ## Licença
 
 Este projeto está sob a licença MIT.
+
