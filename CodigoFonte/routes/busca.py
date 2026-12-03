@@ -1,9 +1,5 @@
-import base64
-import io
-
 from database.db import conectar_banco
 from flask import Blueprint, abort, render_template, request
-from PIL import Image
 
 busca = Blueprint("busca", __name__)
 
@@ -134,60 +130,6 @@ def detalhe_produto(id_produto):
         if produto is None:
             abort(404)
         return render_template("produto.html", produto=produto)
-    finally:
-        cursor.close()
-        conexao.close()
-
-
-@busca.route("/limpar-teste")
-def limpar_teste():
-    conexao = conectar_banco()
-    cursor = conexao.cursor()
-    try:
-        cursor.execute(
-            """
-            UPDATE ANUNCIO
-            SET ATIVO_ANUNCIO = 0
-            WHERE TITULO_ANUNCIO LIKE %s OR TITULO_ANUNCIO LIKE %s
-            """,
-            ("%Blusa de festa%", "%Blusa Moletom%"),
-        )
-        conexao.commit()
-        return "Anúncios antigos removidos! Volte para /catalogo"
-    finally:
-        cursor.close()
-        conexao.close()
-
-
-@busca.route("/otimizar-fotos")
-def otimizar_fotos():
-    conexao = conectar_banco()
-    cursor = conexao.cursor(dictionary=True)
-    otimizadas = 0
-    try:
-        cursor.execute(
-            "SELECT ID_FOTO, URL_FOTO FROM FOTO WHERE URL_FOTO LIKE 'data:image%'"
-        )
-        fotos = cursor.fetchall()
-        for f in fotos:
-            if len(f["URL_FOTO"]) > 100_000:
-                _, b64 = f["URL_FOTO"].split(",", 1)
-                img = Image.open(io.BytesIO(base64.b64decode(b64)))
-                if img.mode in ("RGBA", "P"):
-                    img = img.convert("RGB")
-                img.thumbnail((600, 600))
-                buf = io.BytesIO()
-                img.save(buf, format="JPEG", quality=75, optimize=True)
-                novo_b64 = "data:image/jpeg;base64," + base64.b64encode(
-                    buf.getvalue()
-                ).decode("utf-8")
-                cursor.execute(
-                    "UPDATE FOTO SET URL_FOTO = %s WHERE ID_FOTO = %s",
-                    (novo_b64, f["ID_FOTO"]),
-                )
-                otimizadas += 1
-        conexao.commit()
-        return f"{otimizadas} fotos otimizadas com sucesso! Volte para /catalogo"
     finally:
         cursor.close()
         conexao.close()
