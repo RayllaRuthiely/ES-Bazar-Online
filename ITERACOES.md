@@ -170,7 +170,36 @@ Um item somente será considerado concluído quando:
 - A documentação necessária tiver sido atualizada.
 - O item do backlog tiver sido encerrado.
 
+---
 
+# Fechamento do Ciclo e Comparação de Escopo (`v1.0.0` — 2026-12-03)
+
+Consolidação dos resultados das iterações, comparação entre o escopo e esforço previstos no início do projeto e o efetivamente entregue na versão `v1.0.0`.
+
+## 1. Comparação de escopo e previsão
+
+| Iteração / Marco | Escopo planejado | Pontos planejados | Pontos entregues | O que aconteceu na prática |
+| :--- | :--- | :---: | :---: | :--- |
+| **Iteração 1** | `HU-01` (Cadastro/Login) e `HU-02` (Cadastrar anúncio) | 8 | 8 | Entregue conforme previsto, criando a base de autenticação e publicação de anúncios. |
+| **Iteração 2** | `HU-03` (Buscar produtos) e `HU-07` (Detalhes do produto) | 8 | 8 | Entregue conforme previsto, consolidando o catálogo público e a página de detalhes. |
+| **Iteração 3** | `HU-04` (Contato), `HU-05` (Filtros), `HU-06` (Status), `HU-08` (Remover anúncio) e dívida técnica `DT-01` | 14 (+2 reserva) | 15 | Concluído o MVP e as dívidas técnicas (`DT-01`, `DT-02` e `DT-03`); apenas o histórico visual de inativos (`CA-08.2`, ~1 ponto) ficou fora desta versão. |
+| **Consolidação `v1.0.0`** | Qualidade, privacidade, implantação em produção, monitoramento (`/health`) e otimização de desempenho | — | — | 34 Pull Requests concluídos, 28 testes automatizados (`pytest`), CI verde (`ruff`) e otimização de imagens/banco em nuvem. |
+| **Total do Projeto** | **8 Histórias (`HU-01` a `HU-08`)** | **30 pts** | **31 pts** *(incl. dívidas técnicas)* | **7 histórias 100% atendidas e 1 parcialmente atendida (`HU-08`)**, entregues em produção na tag `v1.0.0`. |
+
+## 2. Retrospectiva consolidada das iterações
+
+* **O que funcionou bem:**
+  * A divisão incremental em três iterações permitiu validar cedo o fluxo principal (cadastro -> anúncio -> catálogo -> contato) antes da implantação em produção.
+  * A reserva técnica planejada na Iteração 3 permitiu eliminar código duplicado (`DT-01`) e mover categorias para o banco (`DT-02`) e validações para o back-end (`DT-03`).
+  * A integração contínua com `ruff` e `pytest` evitou que alterações de última hora quebrassem rotas existentes.
+* **O que apresentou problemas:**
+  * Os campos de resultados e retrospectiva individuais das Iterações 1 a 3 deixaram de ser preenchidos no momento do fechamento de cada ciclo, sendo consolidados apenas na revisão final.
+  * Restrições da hospedagem gratuita (armazenamento efêmero de arquivos e latência de conexão com o banco externo) exigiram retrabalho na reta final para comprimir imagens em Base64 e adotar pool de conexões.
+* **Evidências analisadas:**
+  * Histórico de **34 Pull Requests concluídos** (`0` abertos) no GitHub, execuções da suíte `pytest` (28 testes passando), logs do GitHub Actions, métricas do `/health` e medições de carregamento no navegador.
+* **Melhorias aplicadas e para projetos futuros:**
+  * Preencher o fechamento de cada iteração imediatamente após a demonstração quinzenal, sem acumular para a entrega final.
+  * Testar o ambiente de produção (banco remoto, limites de memória e persistência de mídia) desde a primeira iteração.
 
 
 

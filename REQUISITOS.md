@@ -512,3 +512,26 @@ A equipe conduziu a inspeção técnica dos requisitos do fluxo principal (`HU-0
 | 2026-11-18 | 1.3    | Correção dos Critérios de Aceitação em História dos Usuários. |
 | 2026-11-18 | 1.4 | Aplica retrabalho da inspeção de requisitos (Cap. 11): adiciona `CA-01.4`, `CA-01.5`, registro `V2` e perguntas em aberto `P1`, `P2` e `P3`. |
 | 2026-11-24 | 1.5 | Adiciona as perguntas em aberto de privacidade `P4` a `P7` (Cap. 13), ligadas ao `DADOS-PESSOAIS.md`. |
+| 2026-12-03 | 1.6 | Adiciona Seção 10 com a avaliação final do produto contra os requisitos na entrega da versão `v1.0.0`. |
+
+---
+
+## 10. Avaliação do produto na entrega (`v1.0.0`)
+
+Avaliação final do produto em produção (`https://onrender.com`), confrontando os requisitos funcionais e não funcionais com as evidências produzidas pelo projeto (suíte de testes automatizados, integração contínua e roteiro de demonstração).
+
+| Item | Status da evidência | Aceitação | Evidência |
+| :--- | :--- | :--- | :--- |
+| **HU-01** Cadastro e login de usuário (`CA-01.1` a `CA-01.5`) | Atendido | Aceito | Suíte `pytest` (`test_cadastro.py`, `test_login.py`), senhas com hash e Passo 2 da demonstração (cadastro, login e edição de perfil). |
+| **HU-02** Cadastrar anúncio (`CA-02.1` a `CA-02.3`) | Atendido | Aceito | Suíte `pytest` (`test_anuncio.py`), validação de campos obrigatórios, compressão de imagem e Passos 3 e 4 da demonstração. |
+| **HU-03** Buscar produtos (`CA-03.1` a `CA-03.3`) | Atendido | Aceito | Suíte `pytest` (`test_busca.py`), busca por termo no título/descrição e Passo 5 da demonstração. |
+| **HU-04** Entrar em contato com o vendedor (`CA-04.1` a `CA-04.3`) | Atendido | Aceito | Redirecionamento para WhatsApp com mensagem pré-preenchida, botão alternativo por e-mail e Passo 6 da demonstração. |
+| **HU-05** Filtrar produtos (`CA-05.1` a `CA-05.3`) | Atendido | Aceito | Filtros combinados por categoria e faixa de preço no catálogo e Passo 5 da demonstração. |
+| **HU-06** Gerenciar status do anúncio (`CA-06.1` a `CA-06.4`) | Atendido | Aceito | Atualização entre *Disponível*, *Reservado* e *Vendido* persistida no banco e Passo 7 da demonstração. |
+| **HU-07** Visualizar detalhes do produto (`CA-07.1` a `CA-07.3`) | Atendido | Aceito | Página `/produto/<id>` exibindo fotos com ampliação, descrição, preço, categoria, vendedor e Passo 6 da demonstração. |
+| **HU-08** Remover anúncio (`CA-08.1` e `CA-08.2`) | Parcialmente atendido | Aceito com ressalva | Remoção lógica (`ATIVO_ANUNCIO = 0`) oculta o anúncio do catálogo (`CA-08.1`); tela dedicada para consulta de histórico de inativos (`CA-08.2`) ficou fora do escopo desta versão. |
+| **RNF-01** Interface simples e organizada | Atendido | Aceito | Navegação direta entre catálogo, cadastro, perfil e detalhes validada nos testes de uso da equipe. |
+| **RNF-02** Desempenho da busca (< 3s) | Atendido | Aceito | Medição manual no navegador (`Network`) após compressão das imagens e pool de conexões: catálogo carregando em ~1,78s. |
+| **RNF-03** Compatibilidade em diferentes telas | Atendido | Aceito | Layout responsivo testado em desktop e resolução mobile. |
+| **RNF-04** Segurança das credenciais | Atendido | Aceito | Inspeção do código (`generate_password_hash` / `check_password_hash`) e política de acesso impedindo edição/remoção por terceiros (Passo 8). |
+| **RNF-05** Confiabilidade e persistência | Atendido | Aceito | Persistência confirmada no banco MySQL em nuvem (Aiven) após reinicializações do servidor de produção (Render). |

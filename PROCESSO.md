@@ -289,7 +289,33 @@ Quando forem identificados desvios ou resultados insatisfatórios, a equipe deve
 | 2026-08-20 | 1.0 | Versão inicial do processo. |
 | 2026-11-11 | 1.1 | Inclusão dos procedimentos de revisão de código, classificação dos comentários e gerenciamento da dívida técnica. |
 | 2026-11-12 | 1.2 | Inclusão das regras de resolução de divergências, características de qualidade do produto, medição pelo método GQM e avaliação da aderência e eficácia do processo. |
+| 2026-12-03 | 1.3 | Adiciona Seção 10 com a retrospectiva final do processo na entrega da v1.0.0. |
 
+---
+
+# 10. Retrospectiva final (`v1.0.0`)
+
+Análise consolidada do processo praticado ao longo do semestre, comparando as regras estabelecidas neste documento com as evidências registradas no repositório e nas entregas.
+
+## 10.1 O planejado contra o praticado
+
+| Regra do `PROCESSO.md` | O que o histórico mostra | Fonte do dado | Conclusão |
+| :--- | :--- | :--- | :--- |
+| **Iterações de duas semanas** (Seção 2.1) | O desenvolvimento ocorreu de forma iterativa e incremental ao longo do semestre, entregando o MVP completo (`HU-01` a `HU-08`) até a tag `v1.0.0`. | `ITERACOES.md`, `CHANGELOG.md` e histórico de tags no Git | A cadência incremental funcionou e permitiu evoluir o sistema do núcleo básico até a operação em nuvem. |
+| **Revisão obrigatória de Pull Requests em até 24h** (Seções 3.3 e 5) | 34 Pull Requests concluídos e mesclados (`0` abertos), com verificação automática de CI (`1/1`) e aprovações registradas pelos revisores; nos ajustes finais de produção houve também commits diretos na `main`. | Aba *Pull Requests* (`Fechado 34`) e `git log` no GitHub | A prática de PRs curtos e revisados funcionou durante todo o desenvolvimento; na reta final houve flexibilidade para corrigir gargalos de produção rapidamente. |
+integrante; nos ajustes emergenciais de implantação e desempenho da reta final, foram feitos commits diretos na `main`. | Aba *Pull Requests* e `git log` no GitHub | A revisão funcionou bem durante as funcionalidades principais; na reta final houve flexibilidade para corrigir gargalos de produção rapidamente. |
+| **Definição de Pronto com testes e segurança** (Seção 4) | Suíte com 28 testes automatizados (`pytest`), verificação de estilo (`ruff`), senhas com hash e ausência de credenciais expostas no repositório. | Aba *Actions* (GitHub Actions) e pasta `tests/` | A automação de CI garantiu estabilidade e evitou regressões ao integrar novas rotas. |
+| **Gerenciamento e reserva de dívida técnica** (Seção 6) | Dívidas técnicas identificadas durante a implantação (armazenamento de imagens em disco efêmero no Render e abertura de conexões sem pool) foram resolvidas antes da `v1.0.0`. | Histórico de commits (`perf:` e `fix:`) e `REQUISITOS.md` | O tratamento dessas dívidas foi essencial para atingir o tempo de resposta exigido pelo `RNF-02` (< 3s). |
+| **Retrospectivas e atualização da documentação** (Seções 2.5 e 9) | Documentos de requisitos, inspeção, dados pessoais, operação e processo mantidos e versionados até a entrega final. | Históricos de revisão nos arquivos `.md` | A documentação acompanhou a evolução do código, facilitando a rastreabilidade para a review final. |
+
+## 10.2 Lições aprendidas (o que manter e o que mudar)
+
+* **O que manteríamos em um próximo projeto:**
+  * A configuração precoce de integração contínua (`GitHub Actions` com `ruff` e `pytest`) e a divisão modular da aplicação em *Blueprints* no Flask.
+  * O uso de critérios de aceitação objetivos e inspeções formais (`V2`), que ajudaram a detectar lacunas antes da entrega.
+* **O que mudaríamos em um próximo projeto:**
+  * Validar restrições da infraestrutura de produção (como limites de memória/CPU, latência de banco externo e persistência de arquivos) logo nas primeiras iterações, reduzindo ajustes de última hora.
+  * Automatizar a verificação de proteção da branch `main` para exigir aprovação de PR mesmo para administradores na reta final.
 
 
 

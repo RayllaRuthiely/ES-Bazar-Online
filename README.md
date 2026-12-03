@@ -79,11 +79,25 @@ A plataforma terá como foco facilitar a busca, divulgação e negociação de p
    pytest -v --cov=CodigoFonte --cov-report=term-missing
    ```
 
+## Documentação do projeto
+
+* **Apresentação Final:** [`Apresentação_Final.pdf`](docs/Apresentação_Final.pdf)
+* **Escopo e requisitos:** [`DESCOBERTA.md`](DESCOBERTA.md) · [`REQUISITOS.md`](REQUISITOS.md) (inclui avaliação final na Seção 10)
+* **Arquitetura e modelagem:** [`PROJETO.md`](PROJETO.md) · [`ARQUITETURA.md`](ARQUITETURA.md)
+* **Processo e planejamento:** [`PROCESSO.md`](PROCESSO.md) (inclui retrospectiva final na Seção 10) · [`ITERACOES.md`](ITERACOES.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md)
+* **Qualidade, testes e privacidade:** [`TESTES.md`](TESTES.md) · [`INSPECAO.md`](INSPECAO.md) · [`DADOS-PESSOAIS.md`](DADOS-PESSOAIS.md)
+* **Operação e histórico de versões:** [`OPERACAO.md`](OPERACAO.md) · [`CHANGELOG.md`](CHANGELOG.md)
+
+## Produção e destino do sistema
+
+* **Ambiente em produção (`v1.0.0`):** [https://bazar-online-7shi.onrender.com](https://bazar-online-7shi.onrender.com) (verificação de saúde em `/health`).
+* **Destino após a entrega:** Por se tratar de um projeto acadêmico, após a apresentação da Review Final a equipe realizará o encerramento controlado do ambiente em nuvem (desativação do serviço no Render, encerramento do banco de dados de testes na Aiven e exclusão dos dados sintéticos), mantendo o código-fonte, a tag `v1.0.0` e toda a documentação arquivados neste repositório público.
+
 ## Status
 
-Projeto na reta final (**31 de 35 entregáveis concluídos** — Capítulos 1 a 15 finalizados; Capítulo 16 em andamento para o fechamento da versão `v1.0.0`).
+**Projeto concluído (`v1.0.0`)** — **35 de 35 entregáveis concluídos** (Capítulos 1 a 16 finalizados e entregues).
 
-### Gráfico de Burndown — Evolução e Entregas Restantes
+### Gráfico de Burndown — Evolução e Encerramento
 
 ```mermaid
 xychart-beta
@@ -91,12 +105,12 @@ xychart-beta
     x-axis ["Início", "3m", "2m", "1m", "1sem", "Cap.12", "Cap.13", "Cap.14", "Cap.15", "Cap.16"]
     y-axis "Entregáveis Restantes" 0 --> 35
     line "Meta Ideal" [35, 31, 27, 23, 19, 15, 12, 8, 4, 0]
-    line "Real + Projeção" [35, 34, 32, 30, 27, 16, 12, 8, 4, 0]
+    line "Realizado" [35, 34, 32, 30, 27, 16, 12, 8, 4, 0]
 ```
 
 **Legenda:**
 * 🔵 **Linha Azul (Meta Ideal):** Ritmo linear esperado ao longo do semestre.
-* 🟢 **Linha Verde (Real + Projeção):** Progresso real até a conclusão do Capítulo 15 (**4 entregáveis restantes**) e projeção de encerramento no Capítulo 16 (`v1.0.0`).
+* 🟢 **Linha Verde (Realizado):** Progresso concluído até o fechamento da versão `v1.0.0` (**0 entregáveis restantes**).
 
 ## Licença
 
