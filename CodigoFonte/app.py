@@ -32,7 +32,7 @@ def inicio():
 
 @app.route("/health")
 def saude():
-    versao = os.getenv("VERSAO", "desenvolvimento")
+    versao = os.getenv("VERSAO", "v1.0.0")
     try:
         conexao = conectar_banco()
         conexao.close()
