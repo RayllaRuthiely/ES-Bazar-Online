@@ -48,6 +48,16 @@
                 style="margin-top: 20px; width: 100%;">
             Entrar em contato via WhatsApp
         </button>
+    {% elif produto.email %}
+        <a href="mailto:{{ produto.email }}?subject={{ ('Interesse no anúncio: ' ~ produto.nome)|urlencode }}"
+           class="btn-branco"
+           style="display: block; text-align: center; margin-top: 20px; width: 100%;">
+            Entrar em contato por E-mail ({{ produto.email }})
+        </a>
+    {% else %}
+        <p style="margin-top: 20px; color: #666; font-size: 14px;">
+            Este vendedor ainda não cadastrou um contato.
+        </p>
     {% endif %}
 </div>
 
