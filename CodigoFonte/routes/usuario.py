@@ -137,6 +137,41 @@ def pagina_perfil():
                     conexao.commit()
                     flash("Senha alterada com sucesso!")
 
+            elif acao == "excluir_conta":
+                senha_exclusao = request.form.get("senha_exclusao", "")
+                cursor.execute(
+                    "SELECT SENHA_USUARIO FROM USUARIO WHERE ID_USUARIO = %s",
+                    (id_usuario,),
+                )
+                registro = cursor.fetchone()
+
+                if not registro or not check_password_hash(
+                    registro["SENHA_USUARIO"], senha_exclusao
+                ):
+                    flash("Senha incorreta. Não foi possível cancelar a conta.")
+                else:
+                    cursor.execute(
+                        """
+                        DELETE FROM FOTO
+                        WHERE ID_ANUNCIO IN (
+                            SELECT ID_ANUNCIO FROM ANUNCIO WHERE ID_USUARIO = %s
+                        )
+                        """,
+                        (id_usuario,),
+                    )
+                    cursor.execute(
+                        "DELETE FROM ANUNCIO WHERE ID_USUARIO = %s",
+                        (id_usuario,),
+                    )
+                    cursor.execute(
+                        "DELETE FROM USUARIO WHERE ID_USUARIO = %s",
+                        (id_usuario,),
+                    )
+                    conexao.commit()
+                    session.clear()
+                    flash("Sua conta foi encerrada com sucesso.")
+                    return redirect(url_for("login.pagina_login"))
+
         cursor.execute(
             """
             SELECT ID_USUARIO, NOME_USUARIO, EMAIL_USUARIO,

@@ -58,6 +58,20 @@
 
         <button type="submit" class="btn-branco">Atualizar senha</button>
     </form>
+
+    <hr style="margin: 32px 0; border: none; border-top: 1px solid #eee;">
+
+    <h2 style="margin-bottom: 8px; color: #b91c1c;">Encerrar Conta</h2>
+    <p style="font-size: 14px; color: #666; margin-bottom: 16px;">
+        Ao cancelar sua conta, seus dados pessoais serão removidos e seus anúncios deixarão de ser exibidos.
+    </p>
+    <form action="/perfil" method="POST" onsubmit="return confirm('Tem certeza que deseja cancelar sua conta permanentemente? Esta ação não pode ser desfeita.');">
+        <input type="hidden" name="acao" value="excluir_conta">
+        <input type="password" name="senha_exclusao" placeholder="Digite sua senha para confirmar" required>
+        <button type="submit" style="width: 100%; padding: 12px; background: #dc2626; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            Cancelar minha conta
+        </button>
+    </form>
 </div>
 
 <script>
