@@ -1,4 +1,5 @@
 import base64
+import io
 import logging
 from datetime import datetime
 
@@ -12,6 +13,7 @@ from flask import (
     session,
     url_for,
 )
+from PIL import Image
 
 anuncio = Blueprint("anuncio", __name__)
 log = logging.getLogger(__name__)
@@ -23,6 +25,25 @@ EXTENSOES_PERMITIDAS = {"jpg", "jpeg", "png", "webp"}
 STATUS_INICIAL = "Disponível"  # RN-02
 STATUS_PERMITIDOS = {"Disponível", "Reservado", "Vendido"}
 ID_USUARIO_TEMPORARIO = 1
+
+
+def comprimir_imagem_base64(arquivo_foto, nome_foto):
+    """Redimensiona para até 600x600px e comprime em JPEG (~35KB)."""
+    dados_brutos = arquivo_foto.read()
+    try:
+        imagem = Image.open(io.BytesIO(dados_brutos))
+        if imagem.mode in ("RGBA", "P"):
+            imagem = imagem.convert("RGB")
+        imagem.thumbnail((600, 600))
+        buffer = io.BytesIO()
+        imagem.save(buffer, format="JPEG", quality=75, optimize=True)
+        conteudo_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+        return f"data:image/jpeg;base64,{conteudo_base64}"
+    except Exception:
+        extensao = nome_foto.rsplit(".", 1)[-1].lower()
+        mime = "jpeg" if extensao in {"jpg", "jpeg"} else extensao
+        conteudo_base64 = base64.b64encode(dados_brutos).decode("utf-8")
+        return f"data:image/{mime};base64,{conteudo_base64}"
 
 
 def validar_anuncio(
@@ -101,11 +122,8 @@ def novo_anuncio():
     preco = float(preco_texto.replace(",", "."))
     id_usuario = session.get("id_usuario", ID_USUARIO_TEMPORARIO)
 
-    # Converte a foto para Base64 para persistir no banco mesmo após reinício do Render
-    extensao = nome_foto.rsplit(".", 1)[-1].lower()
-    mime = "jpeg" if extensao in {"jpg", "jpeg"} else extensao
-    conteudo_base64 = base64.b64encode(foto.read()).decode("utf-8")
-    url_foto = f"data:image/{mime};base64,{conteudo_base64}"
+    # Comprime e converte a foto para Base64 leve (~35KB) antes de salvar no banco
+    url_foto = comprimir_imagem_base64(foto, nome_foto)
 
     conexao = conectar_banco()
     cursor = conexao.cursor()
@@ -122,7 +140,6 @@ def novo_anuncio():
             )
             """
         )
-        cursor.execute("ALTER TABLE FOTO MODIFY COLUMN URL_FOTO LONGTEXT NOT NULL")
 
         cursor.execute(
             """

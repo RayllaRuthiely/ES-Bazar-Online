@@ -1,10 +1,9 @@
-import os
-import uuid
+import base64
+import io
 
 from database.db import conectar_banco
 from flask import (
     Blueprint,
-    current_app,
     flash,
     redirect,
     render_template,
@@ -12,8 +11,8 @@ from flask import (
     session,
     url_for,
 )
+from PIL import Image
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.utils import secure_filename
 
 usuario = Blueprint("usuario", __name__)
 
@@ -25,6 +24,19 @@ def arquivo_permitido(nome_arquivo):
         "." in nome_arquivo
         and nome_arquivo.rsplit(".", 1)[1].lower() in EXTENSOES_PERMITIDAS
     )
+
+
+def comprimir_avatar_base64(arquivo_foto):
+    """Redimensiona a foto de perfil para até 250x250px em JPEG (~15KB)."""
+    dados_brutos = arquivo_foto.read()
+    imagem = Image.open(io.BytesIO(dados_brutos))
+    if imagem.mode in ("RGBA", "P"):
+        imagem = imagem.convert("RGB")
+    imagem.thumbnail((250, 250))
+    buffer = io.BytesIO()
+    imagem.save(buffer, format="JPEG", quality=75, optimize=True)
+    conteudo_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+    return f"data:image/jpeg;base64,{conteudo_base64}"
 
 
 @usuario.route("/perfil", methods=["GET", "POST"])
@@ -50,26 +62,20 @@ def pagina_perfil():
                 if not nome or not email or not telefone:
                     flash("Preencha nome, e-mail e telefone.")
                 else:
-                    nome_foto_salva = None
+                    foto_base64 = None
 
                     if foto and foto.filename:
                         if arquivo_permitido(foto.filename):
-                            extensao = (
-                                secure_filename(foto.filename).rsplit(".", 1)[1].lower()
+                            foto_base64 = comprimir_avatar_base64(foto)
+                            cursor.execute(
+                                "ALTER TABLE USUARIO"
+                                "MODIFY COLUMN FOTO_USUARIO LONGTEXT NULL"
                             )
-                            nome_foto_salva = (
-                                f"perfil_{id_usuario}_{uuid.uuid4().hex[:8]}.{extensao}"
-                            )
-                            pasta_uploads = os.path.join(
-                                current_app.static_folder, "uploads"
-                            )
-                            os.makedirs(pasta_uploads, exist_ok=True)
-                            foto.save(os.path.join(pasta_uploads, nome_foto_salva))
                         else:
-                            flash("Formato de imagem inválido. Use PNG, JPG ou WEBP.")
+                            flash("Formato inválido. Use PNG, JPG ou WEBP.")
                             return redirect(url_for("usuario.pagina_perfil"))
 
-                    if nome_foto_salva:
+                    if foto_base64:
                         cursor.execute(
                             """
                             UPDATE USUARIO
@@ -79,7 +85,7 @@ def pagina_perfil():
                                 FOTO_USUARIO = %s
                             WHERE ID_USUARIO = %s
                             """,
-                            (nome, email, telefone, nome_foto_salva, id_usuario),
+                            (nome, email, telefone, foto_base64, id_usuario),
                         )
                     else:
                         cursor.execute(
