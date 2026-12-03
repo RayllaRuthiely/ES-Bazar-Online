@@ -50,6 +50,12 @@ def pagina_perfil():
     cursor = conexao.cursor(dictionary=True)
 
     try:
+        # Garante que a coluna FOTO_USUARIO exista no banco (local ou Aiven)
+        cursor.execute("SHOW COLUMNS FROM USUARIO LIKE 'FOTO_USUARIO'")
+        if not cursor.fetchone():
+            cursor.execute("ALTER TABLE USUARIO ADD COLUMN FOTO_USUARIO LONGTEXT NULL")
+            conexao.commit()
+
         if request.method == "POST":
             acao = request.form.get("acao", "dados")
 
@@ -68,7 +74,7 @@ def pagina_perfil():
                         if arquivo_permitido(foto.filename):
                             foto_base64 = comprimir_avatar_base64(foto)
                             cursor.execute(
-                                "ALTER TABLE USUARIO"
+                                "ALTER TABLE USUARIO "
                                 "MODIFY COLUMN FOTO_USUARIO LONGTEXT NULL"
                             )
                         else:
